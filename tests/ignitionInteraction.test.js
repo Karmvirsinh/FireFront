@@ -168,7 +168,7 @@ test('toggle, panel isolation, gesture guards, start lock, reset and cleanup', (
   assert.equal(canvas.classList.contains('placing-ignition'), true);
   assert.equal(canvas.style.cursor, 'var(--torch-cursor, crosshair)');
   for (const props of [{ button: 1, buttons: 4 }, { button: 2, buttons: 2 },
-    { ctrlKey: true }, { pointerType: 'touch' }]) click(props);
+    { ctrlKey: true }]) click(props);
   emit(canvas, 'pointerdown', properties);
   emit(canvas, 'pointermove', { ...properties, clientX: 530 });
   emit(canvas, 'pointerup', properties);
@@ -178,13 +178,17 @@ test('toggle, panel isolation, gesture guards, start lock, reset and cleanup', (
   emit(elements['fire-status'], 'pointerdown', properties);
   emit(elements['fire-status'], 'pointerup', properties);
   assert.equal(selectionAttempts, 0);
-  click();
+  click({ pointerType: 'touch' });
   assert.equal(simulation.selected, picked);
   assert.equal(elements['start-fire'].disabled, false);
   picked = 26 * 64 + 31;
   click();
+  assert.notEqual(simulation.selected, picked, 'selecting a cell exits placement mode');
+  emit(elements['place-ignition'], 'click');
+  click();
   assert.equal(simulation.selected, picked);
   picked = 0;
+  emit(elements['place-ignition'], 'click');
   click();
   assert.equal(simulation.selected, 26 * 64 + 31);
   emit(elements['place-ignition'], 'click');
@@ -258,14 +262,14 @@ test('ignition visual states and torch eligibility follow placement/run/reset wi
     emit(elements['start-fire'], 'click');
     assert.equal(place.disabled, true);
     assert.equal(place.attributes['aria-pressed'], 'false');
-    assert.equal(place.classList.contains('ignition-active'), true);
-    assert.equal(elements['ignition-label'].textContent, 'Ignition locked');
+    assert.equal(place.classList.contains('ignition-active'), false);
+    assert.equal(place.hidden, true);
     assert.equal(canvas.style.cursor, 'auto');
-    // Decoration describes ignition usage, not ongoing burning.
+    // Active and cooling runs keep the obsolete action hidden.
     simulation.cells[picked].state = 'burned-cool';
     ui.refresh();
     pressI();
-    assert.equal(place.classList.contains('ignition-active'), true);
+    assert.equal(place.hidden, true);
     assert.equal(place.attributes['aria-pressed'], 'false');
     emit(elements['reset-simulation'], 'click');
     assert.equal(place.classList.contains('ignition-active'), false);
@@ -279,4 +283,46 @@ test('ignition visual states and torch eligibility follow placement/run/reset wi
   pressI();
   assert.equal(calls.length, count);
   assert.equal(canvas.style.cursor, 'auto');
+});
+
+test('run instructions follow the actual state and water rejection stays outside the closed map disclosure', () => {
+  const map = { generation: { seed: 2 }, cells: [{ terrain: 'water' }, { fuelType: 'grass' }] };
+  const nodes = Object.fromEntries(['place-ignition', 'start-fire', 'reset-simulation', 'fire-status',
+    'simulation-title', 'locked-setup', 'map-details', 'cell-inspection', 'action-feedback'].map(id => [id, element()]));
+  const sim = {
+    selected: null, width: 2, started: false, cells: [{ state: 'unburned' }, { state: 'unburned' }],
+    agents: { awareness: 'local', planner: 'astar', navigationMode: 'path-first' },
+    eligible: index => index === 1,
+    select(index) { if (!this.eligible(index)) return false; this.selected = index; return true; },
+    start() { this.started = true; return true; },
+    reset() { this.started = false; this.outcome = null; this.selected = null; },
+  };
+  let picked = 0;
+  const canvas = element(), host = new EventTarget();
+  const ui = createIgnitionControls(canvas, { querySelector: id => nodes[id.slice(1)] }, sim, () => picked, () => {}, host, { map });
+  const heading = () => nodes['simulation-title'].textContent;
+  const press = { pointerType: 'touch', pointerId: 1, isPrimary: true, clientX: 30, clientY: 40, button: 0, buttons: 1 };
+  const tap = () => { emit(canvas, 'pointerdown', press); emit(canvas, 'pointerup', press); };
+  assert.equal(heading(), 'Start an evacuation');
+  assert.equal(nodes['start-fire'].hidden, true);
+  emit(nodes['place-ignition'], 'click');
+  assert.equal(heading(), 'Choose an ignition');
+  tap();
+  assert.equal(nodes['action-feedback'].textContent, 'Open water cannot ignite.');
+  assert.equal(nodes['action-feedback'].hidden, false);
+  picked = 1; tap();
+  assert.equal(nodes['action-feedback'].hidden, true);
+  assert.equal(heading(), 'Ready to start');
+  assert.equal(nodes['start-fire'].hidden, false);
+  emit(nodes['start-fire'], 'click');
+  assert.equal(heading(), 'Run in progress');
+  assert.equal(nodes['start-fire'].hidden, true);
+  assert.equal(nodes['locked-setup'].textContent, 'Seed 2 · Local · A* · Path-first');
+  sim.outcome = { kind: 'terminal' };
+  ui.refresh();
+  assert.equal(heading(), 'Run finished');
+  emit(nodes['reset-simulation'], 'click');
+  assert.equal(heading(), 'Start an evacuation');
+  assert.equal(nodes['locked-setup'].hidden, true);
+  ui.dispose();
 });

@@ -9,7 +9,7 @@ export function setLandscapeShadowFlags(group){
   // shadow depth pass, causing grazing-angle bands. Back-face depth casting
   // preserves occlusion while leaving visible/picking material sides unchanged.
   mats.forEach(m=>{if(m?.isMeshStandardMaterial)m.shadowSide=BackSide;});
-  mesh.receiveShadow=true;mesh.castShadow=!mesh.name.toLowerCase().includes('grass');
+  mesh.receiveShadow=true;mesh.castShadow=!mesh.name.toLowerCase().includes('grass') && mesh.name !== 'open-water';
  });
 }
 export function configureLandscapeShadows(renderer,sun,map,{enabled=true}={}){

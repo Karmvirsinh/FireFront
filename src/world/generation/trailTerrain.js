@@ -1,11 +1,40 @@
-import { sampleTerrainHeight, terrainCellGradients } from '../terrain.js';
+import { sampleTraversalHeight, terrainCellGradients, terrainTravelGrade } from '../terrain.js';
+import { allowsPathEdge } from '../navigationPolicy.js';
+import { treadEdgeInterior, treadPoint } from './trailTread.js';
 
 export const TRAIL_SLOPE_DEGREES = 20;
 const limit = Math.tan(TRAIL_SLOPE_DEGREES * Math.PI / 180);
+export const ordinaryTrailLimit = limit + 1e-8;
+export const MOUNTAIN_TRAIL_DEGREES = 40;
+export const mountainLimit = Math.tan(MOUNTAIN_TRAIL_DEGREES * Math.PI / 180) + 1e-8;
+export const mountainCenter = (map, i) => ({ x: i % map.width + .5, z: Math.floor(i / map.width) + .5 });
+
+export function touchesRefinedTread(map, from, to) {
+  const refined = map.pathNetwork?.refinedTreadCells;
+  return Boolean(refined?.[from] || refined?.[to]);
+}
+
+export function refinedTreadStepAllowed(map, from, to, position, point) {
+  // Cardinal neighbors form a convex corridor, so a segment whose endpoints
+  // are in this pair never enters a third logical cell.
+  if (point.x < 0 || point.z < 0 || point.x >= map.width || point.z >= map.height) return false;
+  const cell = Math.floor(point.z) * map.width + Math.floor(point.x);
+  if (cell !== from && cell !== to) return false;
+  const links = map.navigation.mountainLinks, allowed = map.navigation.allowedCells;
+  const limit = links?.[from] || links?.[to] || !allowed[from] || !allowed[to]
+    ? mountainLimit : ordinaryTrailLimit;
+  return terrainTravelGrade(map, position, point) <= limit;
+}
+
+export function mountainTrailGrade(map, from, to) {
+  return Math.max(terrainTravelGrade(map, treadPoint(map, from), treadPoint(map, to)),
+    terrainTravelGrade(map, mountainCenter(map, from), mountainCenter(map, to)));
+}
 // Both complete triangle footprints, not only their centers, must be suitable.
 export function terrainTrailCell(map, index) {
   return Number.isInteger(index) && index >= 0 && index < map.width * map.height
-    && terrainCellGradients(map,index).every(g => g <= limit + 1e-8);
+    && terrainCellGradients(map.cells?.[index]?.terrain === 'bridge'
+      ? { ...map, elevation: map.water.trailElevation } : map,index).every(g => g <= limit + 1e-8);
 }
 export function terrainTrailEdge(map, from, to) {
   if (Math.abs(from%map.width-to%map.width)+Math.abs(Math.floor(from/map.width)-Math.floor(to/map.width)) !== 1
@@ -14,15 +43,48 @@ export function terrainTrailEdge(map, from, to) {
   // as rendering/agents. Complete face bounds also protect every intermediate point.
   const ax=from%map.width+.5, az=Math.floor(from/map.width)+.5;
   const bx=to%map.width+.5, bz=Math.floor(to/map.width)+.5;
-  const heights=[sampleTerrainHeight(map,ax,az),sampleTerrainHeight(map,(ax+bx)/2,(az+bz)/2),sampleTerrainHeight(map,bx,bz)];
+  const heights=[sampleTraversalHeight(map,ax,az),sampleTraversalHeight(map,(ax+bx)/2,(az+bz)/2),sampleTraversalHeight(map,bx,bz)];
   return Math.abs(heights[1]-heights[0]) <= limit*map.cellSize/2+1e-8
     && Math.abs(heights[2]-heights[1]) <= limit*map.cellSize/2+1e-8;
 }
 export function validateTrailTerrain(map) {
+  const links = map.navigation.mountainLinks;
+  const edgeID = (a,b) => Math.min(a,b)*map.cells.length+Math.max(a,b);
+  const drawn = links ? new Set(map.pathNetwork.treadLines.flatMap(line=>
+    line.slice(1).map((i,n)=>edgeID(i,line[n])))) : null;
+  const inside = i => {
+    const point = treadPoint(map,i);
+    return Math.floor(point.x)===i%map.width && Math.floor(point.z)===Math.floor(i/map.width);
+  };
+  for (const [index, adjacent] of Object.entries(links ?? {})) {
+    const i = Number(index);
+    if (!map.navigation.allowedCells[i] || !inside(i) || map.cells[i].terrain !== 'route' || adjacent.length !== 2
+      || new Set(adjacent).size !== 2 || adjacent.some(j => !map.navigation.allowedCells[j]
+        || map.cells[j].terrain === 'bridge' || map.cells[j].terrain === 'water'
+        || Math.abs(i%map.width-j%map.width)+Math.abs(Math.floor(i/map.width)-Math.floor(j/map.width)) !== 1
+        || !inside(j) || !drawn.has(edgeID(i,j)) || !allowsPathEdge(map,i,j) || mountainTrailGrade(map,i,j) > mountainLimit)) {
+      throw new Error('Invalid mountain trail tread or slope');
+    }
+  }
+  const refined = map.pathNetwork?.refinedTreadCells;
+  if (refined) for (const line of map.pathNetwork.treadLines) {
+    for (let n = 1; n < line.length; n++) {
+      const a = line[n - 1], b = line[n];
+      if (!refined[a] && !refined[b]) continue;
+      const gradeLimit = links?.[a] || links?.[b] ? mountainLimit : ordinaryTrailLimit;
+      const points = [treadPoint(map, a), ...(treadEdgeInterior(map, a, b) ?? []), treadPoint(map, b)];
+      if (!inside(a) || !inside(b) || !allowsPathEdge(map, a, b)
+        || (treadEdgeInterior(map, a, b) ? points.slice(1).some((point, i) =>
+          !refinedTreadStepAllowed(map, a, b, points[i], point))
+          : terrainTravelGrade(map, points[0], points[1]) > gradeLimit)) {
+        throw new Error('Invalid refined hillside tread');
+      }
+    }
+  }
   for (let i=0;i<map.cells.length;i++) if(map.navigation.allowedCells[i]) {
-    if(!terrainTrailCell(map,i)) throw new Error(`Trail surface exceeds 20 degrees at ${i%map.width},${Math.floor(i/map.width)}`);
+    if(!links?.[i] && !terrainTrailCell(map,i)) throw new Error(`Trail surface exceeds 20 degrees at ${i%map.width},${Math.floor(i/map.width)}`);
     for(const j of [i+1,i+map.width]) if(j<map.cells.length && map.navigation.allowedCells[j]
-      && (j!==i+1 || j%map.width!==0) && !terrainTrailEdge(map,i,j)) throw new Error('Trail connection exceeds slope limit');
+      && !links?.[i] && !links?.[j] && (j!==i+1 || j%map.width!==0) && !terrainTrailEdge(map,i,j)) throw new Error('Trail connection exceeds slope limit');
   }
 }
 

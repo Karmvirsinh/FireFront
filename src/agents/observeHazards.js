@@ -22,7 +22,7 @@ export function rememberHazard(agent, index, unsafe, direct, time = 0) {
   return changed;
 }
 
-export function observeHazards(agent, map, radius, unsafe, direct, time = 0) {
+export function observeHazards(agent, map, radius, unsafe, direct, time = 0, observeNavigation) {
   let changed = false;
   // Bounds must include the same floating-point boundary tolerance as the
   // circular test below (e.g. 31.49999999999997 is an intended cell center).
@@ -34,8 +34,9 @@ export function observeHazards(agent, map, radius, unsafe, direct, time = 0) {
   for(let z=z0;z<=z1;z++) for(let x=x0;x<=x1;x++) {
     if((x+0.5-agent.x)**2+(z+0.5-agent.z)**2>radius*radius+1e-9) continue;
     const i=z*map.width+x, altered=rememberHazard(agent,i,unsafe,direct,time);
-    changed=(altered&&isNavigable(map,i))||changed;
+    changed=(observeNavigation ? observeNavigation(i, altered) : altered && isNavigable(map,i)) || changed;
   }
   // Occupancy/contact is always local, even for a configured sub-cell radius.
-  return rememberHazard(agent,agent.cell,unsafe,direct,time)||changed;
+  const occupiedChanged = rememberHazard(agent,agent.cell,unsafe,direct,time);
+  return (observeNavigation?.(agent.cell, occupiedChanged) || occupiedChanged) || changed;
 }

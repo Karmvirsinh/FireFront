@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "test:submission": "node --test tests/agentExperience.test.js tests/fireSurvival.test.js tests/ignitionInteraction.test.js tests/fireSimulation.test.js tests/releaseAssets.test.js"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

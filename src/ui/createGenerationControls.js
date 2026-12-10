@@ -6,17 +6,20 @@ export function createGenerationControls(form, application, { generator = create
   lockedToFixture = false } = {}) {
   const input = form.querySelector('#seed-input');
   const button = form.querySelector('#generate-map');
-  const active = form.querySelector('#active-seed');
+  const active = form.querySelector('#active-seed') ?? form.ownerDocument?.querySelector('#active-seed');
   const status = form.querySelector('#generation-status');
+  let pending = false;
+  let disposed = false;
   function refresh() {
     const session = application.current;
-    input.disabled = button.disabled = lockedToFixture || !session || session.simulation.started;
+    form.hidden = Boolean(session?.simulation.started);
+    input.disabled = button.disabled = pending || lockedToFixture || !session || session.simulation.started;
     const generation = session?.map.generation;
-    active.textContent = generation ? `Active seed ${generation.seed} · ${generation.version}`
+    if (active) active.textContent = generation ? `Active seed ${generation.seed} · ${generation.version}`
       : 'Fixed regression fixture · no seed';
     if (lockedToFixture) status.textContent = 'Generation is disabled for the fixed benchmark workload.';
   }
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
     if (button.disabled || lockedToFixture || !application.current || application.current.simulation.started) return;
     const previous = application.current;
@@ -25,12 +28,20 @@ export function createGenerationControls(form, application, { generator = create
       const seed = normalizeSeed(input.value);
       validSeed = true;
       // Complete generation/validation BEFORE retiring the usable session.
-      const candidate = generator(seed);
+      let candidate = generator(seed);
+      if (candidate?.then) {
+        pending = true;
+        status.textContent = 'Preparing map…';
+        refresh();
+        candidate = await candidate;
+        if (disposed || application.current !== previous || previous.simulation.started) return;
+      }
       application.replaceMap(candidate);
       input.value = String(seed);
       input.setAttribute('aria-invalid', 'false');
-      status.textContent = `Generated seed ${seed}. Select one ignition to begin.`;
+      status.textContent = `Generated seed ${seed}.`;
     } catch (error) {
+      if (disposed || application.current && application.current !== previous) return;
       // Generation errors leave the old session untouched. Recover its map if
       // constructing the new renderer failed after the lifecycle retired it.
       if (!application.current) {
@@ -39,10 +50,12 @@ export function createGenerationControls(form, application, { generator = create
       }
       input.setAttribute('aria-invalid', String(!validSeed));
       status.textContent = validSeed ? 'Generation failed; current map retained.' : error.message;
+    } finally {
+      pending = false;
+      if (!disposed) refresh();
     }
-    refresh();
   }
   form.addEventListener('submit', submit);
   refresh();
-  return { refresh, dispose() { form.removeEventListener('submit', submit); } };
+  return { refresh, dispose() { disposed = true; form.removeEventListener('submit', submit); } };
 }

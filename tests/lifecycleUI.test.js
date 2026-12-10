@@ -52,15 +52,15 @@ function fixture({benchmark=false}={}) {
 }
 function key(target,key,shiftKey=false){const e=new Event('keydown',{cancelable:true});Object.assign(e,{key,shiftKey});target.dispatchEvent(e);return e;}
 
-test('entry once; tour Back/Next/Skip/Finish and setup-only Help; entry is not replayed on reset/regeneration',()=>{
+test('entry once; tour Back/Next/Skip/Finish and replayable Help; entry is not replayed on reset/regeneration',()=>{
   const f=fixture();assert.equal(f.dialog.dataset.screen,'entry');
   f.a.begin.click();assert.equal(f.dialog.dataset.screen,'tour');assert.equal(f.a.back.disabled,true);
-  f.a.next.click();assert.equal(f.dialog.ids['tour-title'].textContent,'Environment');
-  f.a.back.click();assert.equal(f.dialog.ids['tour-title'].textContent,'Camera controls');
+  f.a.next.click();assert.equal(f.dialog.ids['tour-title'].textContent,'Choose an ignition');
+  f.a.back.click();assert.equal(f.dialog.ids['tour-title'].textContent,'Explore the map');
   f.a.skip.click();assert.equal(f.dialog.open,false);
-  f.doc.querySelector('#help-tour').click();for(let i=0;i<5;i++)f.a.next.click();
+  f.doc.querySelector('#help-tour').click();for(let i=0;i<4;i++)f.a.next.click();
   assert.equal(f.a.next.textContent,'Finish');f.a.next.click();assert.equal(f.dialog.open,false);
-  f.simulation.started=true;f.ui.refresh();assert.equal(f.doc.querySelector('#help-tour').disabled,true);
+  f.simulation.started=true;f.ui.refresh();assert.equal(f.doc.querySelector('#help-tour').disabled,false);
   f.doc.querySelector('#reset-simulation').click();f.ui.refresh();assert.equal(f.dialog.open,false);
   assert.equal(f.doc.querySelector('#help-tour').disabled,false);f.ui.dispose();
 });
@@ -84,7 +84,7 @@ test('keyboard trap/cancel, tour scroll positioning, blocked background keys, be
   const f=fixture();let cancel=new Event('cancel',{cancelable:true});f.dialog.dispatchEvent(cancel);
   assert.equal(cancel.defaultPrevented,true);assert.equal(f.dialog.open,true,'entry requires Begin');
   assert.equal(key(f.host,'i').defaultPrevented,true);
-  f.a.begin.click();assert.equal(f.doc.querySelector('.camera-hints').scrolled,true);
+  f.a.begin.click();assert.equal(f.doc.querySelector('#camera-tools').scrolled,true);
   f.a.skip.focus();assert.equal(key(f.dialog,'Tab').defaultPrevented,true);assert.equal(f.doc.activeElement,f.a.next);
   key(f.dialog,'Tab',true);assert.equal(f.doc.activeElement,f.a.skip);
   f.dialog.dispatchEvent(new Event('cancel',{cancelable:true}));assert.equal(f.dialog.open,false);

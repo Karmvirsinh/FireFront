@@ -6,6 +6,7 @@ import { createFixedMap } from '../src/world/createFixedMap.js';
 import { createFireSimulation, isHazardous } from '../src/simulation/createFireSimulation.js';
 import { FIRE_CONFIG } from '../src/simulation/fireConfig.js';
 import { createMapView } from '../src/rendering/createMapView.js';
+import { createFireView } from '../src/rendering/createFireView.js';
 import { createGroundPicker } from '../src/rendering/createGroundPicker.js';
 import { createIgnitionControls } from '../src/ui/createIgnitionControls.js';
 
@@ -13,6 +14,47 @@ function element() {
   return Object.assign(new EventTarget(), { style: {}, setAttribute() {},
     classList: { toggle() {}, remove() {} } });
 }
+
+test('new floor flames grow after ignition without hiding the hazard or changing simulation state', () => {
+  const map = { width: 1, height: 1, cellSize: .5,
+    cells: [{ terrain: 'vegetation', fuelType: 'grass', walkable: true }] };
+  const sim = createFireSimulation(map);
+  const view = createFireView(map, { treeCells: new Set(), treeHeight: 1 });
+  const flame = view.group.getObjectByName('fire-flames');
+  const matrix = new Matrix4();
+  function width() {
+    flame.getMatrixAt(0, matrix);
+    return new Vector3().setFromMatrixScale(matrix).x;
+  }
+  function sync() {
+    for (const index of sim.takeChanges()) view.sync(index, sim.cells[index].state);
+  }
+  try {
+    assert.ok(sim.select(0) && sim.start());
+    const snapshot = structuredClone(sim.cells);
+    sync();
+    view.animate(0, false);
+    const initial = width();
+    assert.ok(initial > 0 && initial < 1);
+    assert.equal(isHazardous(sim.cells[0]), true);
+    view.animate(.1, false);
+    assert.ok(width() > initial && width() < 1);
+    view.animate(.61, false);
+    assert.equal(width(), 1);
+    assert.deepEqual(sim.cells, snapshot);
+    sim.reset();
+    sync();
+    assert.equal(width(), 0);
+    assert.ok(sim.select(0) && sim.start());
+    sync();
+    view.animate(1, false);
+    assert.equal(width(), initial);
+    view.animate(1.1, true);
+    assert.equal(width(), 1);
+  } finally {
+    view.dispose();
+  }
+});
 
 test('grass, brush and forest: picking, lifecycle presentation, reset and hazard agree', () => {
   // A canvas stand-in only for text textures; exercise real Three.js map objects.
@@ -23,10 +65,12 @@ test('grass, brush and forest: picking, lifecycle presentation, reset and hazard
   const simulation = createFireSimulation(map);
   const canvas = element();
   canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1280, height: 720 });
-  const elements = Object.fromEntries(['place-ignition', 'start-fire', 'reset-simulation', 'fire-status']
+  const elements = Object.fromEntries(['place-ignition', 'start-fire', 'reset-simulation', 'fire-status',
+    'map-details', 'cell-inspection']
     .map((id) => [id, element()]));
+  elements['map-details'].open = true;
   const ui = createIgnitionControls(canvas, { querySelector: (id) => elements[id.slice(1)] },
-    simulation, () => null, () => {}, new EventTarget());
+    simulation, () => null, () => {}, new EventTarget(), { map });
   const marker = view.group.getObjectByName('ignition-selection');
   const flames = view.group.getObjectByName('fire-flames');
   const embers = view.group.getObjectByName('fire-embers');
@@ -85,7 +129,9 @@ test('grass, brush and forest: picking, lifecycle presentation, reset and hazard
         assert.equal(cell.state, state);
         assert.equal(isHazardous(cell), hazardous);
         assert.equal(cell.walkable && !isHazardous(cell), state === 'burned-cool' && walkable);
-        assert.equal(elements['fire-status'].textContent, `Cell (${x}, ${z}): ${state}.`);
+        assert.equal(elements['cell-inspection'].textContent, `Cell (${x}, ${z}) · ${fuelType} · ${{
+          burning: 'Burning', 'burned-hot': 'Hot ash', 'burned-cool': 'Cooled ash',
+        }[state]}`);
         assert.equal(marker.visible, false);
         for (const [mesh, visible] of [[flames, state === 'burning'], [embers, state === 'burned-hot']]) {
           mesh.getMatrixAt(index, matrix);

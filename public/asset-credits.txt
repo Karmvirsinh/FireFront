@@ -1,0 +1,11 @@
+FireFront is an attributed, non-commercial university project.
+
+Original FireFront V40 and V42 heightfields were authored and exported using
+QuadSpinner Gaea Community. The five V39 example-derived exports, the
+bundled Sandstone Butte example, and the five V46 pending-clearance forms
+are excluded from the public snapshot.
+
+Kenney model and texture packs, Quaternius Stylized Nature MegaKit,
+MistyStormRain Low Poly Rock Sampler v1.0, and tevy Cold War Bunker Blast Door
+are distributed under CC0 1.0. Source and license records are in the public
+asset folders and docs/asset-terrain-comparison.md.

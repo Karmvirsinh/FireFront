@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Vector3} from 'three';
-import {createGeneratedMap,createGeneratedMapV14,createGeneratedMapV12} from '../src/world/generation/createGeneratedMap.js';
+import {createGeneratedMapV15 as createGeneratedMap,createGeneratedMapV14,createGeneratedMapV12} from '../src/world/generation/createGeneratedMap.js';
 import {campReservation} from '../src/world/generation/campLayout.js';
 import {validateCampMap,createCampMap} from '../src/world/generation/createCampMap.js';
 import {getSafeCells} from '../src/world/mapContract.js';

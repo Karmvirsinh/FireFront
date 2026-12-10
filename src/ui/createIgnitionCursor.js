@@ -14,11 +14,15 @@ export function createIgnitionCursor(canvas, pickCell, eligible) {
   }
   function move(event) {
     pointer = event.pointerType === 'mouse' ? { x: event.clientX, y: event.clientY } : null;
-    dragging = Boolean(event.buttons & 6); // Middle/right camera gestures only.
+    dragging = Boolean(event.buttons);
     refresh();
   }
   function down(event) { move(event); }
-  function up(event) { move(event); }
+  function up(event) {
+    pointer = event.pointerType === 'mouse' ? { x: event.clientX, y: event.clientY } : null;
+    dragging = false;
+    refresh();
+  }
   function leave() { pointer = null; dragging = false; refresh(); }
   const listeners = [['pointerenter', move], ['pointermove', move], ['pointerdown', down],
     ['pointerup', up], ['pointerleave', leave], ['pointercancel', leave]];

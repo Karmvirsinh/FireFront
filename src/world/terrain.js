@@ -34,6 +34,44 @@ export function sampleTerrainHeight(map, gridX, gridZ) {
     : nw + (ne - nw) * u + (se - ne) * v;
 }
 
+// The deck retains the original trail face, while the ground mesh shows the bed.
+export function sampleTraversalHeight(map, x, z) {
+  const index = Math.floor(z) * map.width + Math.floor(x);
+  const terrain = map.cells?.[index]?.terrain === 'bridge'
+    ? { ...map, elevation: map.water.trailElevation } : map;
+  return sampleTerrainHeight(terrain, x, z);
+}
+
+// Intersect the walking segment with every grid line and NW–SE triangle
+// seam of the displayed mesh. Height is linear between consecutive cuts.
+export function terrainTravelGrade(map, from, to) {
+  if (!map.elevation) return 0;
+  const surface = renderTerrainMap(map);
+  const sx = surface.width / map.width, sz = surface.height / map.height;
+  const x = from.x * sx, z = from.z * sz;
+  const dx = to.x * sx - x, dz = to.z * sz - z;
+  const length = Math.hypot(to.x - from.x, to.z - from.z) * map.cellSize;
+  if (length < 1e-10) return 0;
+  const cuts = [0, 1];
+  for (const [start, delta] of [[x, dx], [z, dz], [x - z, dx - dz]]) {
+    if (Math.abs(delta) < 1e-10) continue;
+    const end = start + delta;
+    for (let grid = Math.floor(Math.min(start, end)) + 1; grid < Math.max(start, end); grid++) {
+      cuts.push((grid - start) / delta);
+    }
+  }
+  cuts.sort((a, b) => a - b);
+  let time = 0, height = sampleTerrainHeight(surface, x, z), grade = 0;
+  for (const t of cuts.slice(1)) {
+    if (t - time < 1e-10) continue;
+    const next = sampleTerrainHeight(surface, x + dx * t, z + dz * t);
+    grade = Math.max(grade, Math.abs(next - height) / ((t - time) * length));
+    time = t;
+    height = next;
+  }
+  return grade;
+}
+
 // Magnitudes of both planar triangle gradients: rise / horizontal world run.
 // atan(gradient) gives the steepest slope, not just a center-to-center estimate.
 export function terrainCellGradients(map, index) {
@@ -50,4 +88,10 @@ export function terrainCellGradients(map, index) {
   const h = map.elevation.cornerHeights;
   return [Math.hypot(h[i + stride + 1] - h[i + stride], h[i + stride] - h[i]) / map.cellSize,
     Math.hypot(h[i + 1] - h[i], h[i + stride + 1] - h[i + 1]) / map.cellSize];
+}
+
+export function heightRange(heights) {
+  let low = Infinity, high = -Infinity;
+  for (const height of heights) { low = Math.min(low, height); high = Math.max(high, height); }
+  return { low, high };
 }

@@ -30,7 +30,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Run regression tests
-        run: npm test
+        run: npm run test:submission
       - name: Build production site
         run: npm run build
       - name: Check out the Assignment 6 playtest snapshot
@@ -48,6 +48,10 @@ jobs:
           mkdir -p dist/assignment-6/simulator
           sed '/<\/head>/i\    <style>body.assignment-playtest{display:block}#playtest-feedback,.assignment-playtest .feedback-jump{display:none!important}</style>' \
             dist/assignment-6/index.html > dist/assignment-6/simulator/index.html
+      - name: Record the source revision
+        run: git rev-parse HEAD > dist/build-revision.txt
+      - name: Check the public artifact
+        run: node scripts/check-submission-assets.mjs
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:

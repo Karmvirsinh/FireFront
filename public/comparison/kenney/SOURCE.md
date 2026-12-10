@@ -8,9 +8,13 @@ Kenney (www.kenney.nl). No endorsement is implied.
 
 Archive's internal title: Nature Kit (2.1); website update summary says1.0/2020.
 Archive SHA256: fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d.
-Only eight original GLBs are included, unchanged: tree_oak,
+The comparison selects eight original GLBs, unchanged: tree_oak,
 tree_pineDefaultA, plant_bush, plant_bushLarge, grass, grass_large,
-rock_smallA, rock_largeA. No entire catalogue or external texture downloads.
+rock_smallA, rock_largeA. The terraced-valley simulator trial also uses
+rock_smallFlatB.glb from the same archive for partly buried trail pebbles.
+The v23 review also uses unchanged rock_smallC.glb and rock_largeC.glb
+as additional silhouettes from that archive.
+No entire catalogue or external texture downloads.
 
 The isolated comparison bakes node transforms and original material/vertex
 colors into instanced geometry. Both artwork choices use matte, nonmetallic

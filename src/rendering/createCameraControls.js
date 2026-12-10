@@ -1,15 +1,17 @@
 import { MathUtils, MOUSE, Vector3 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createMapPointerInput } from '../ui/createMapPointerInput.js';
 
-export function createCameraControls(camera, canvas, keyboardTarget = window, mapBounds = null) {
+export function createCameraControls(camera, canvas, keyboardTarget = window, mapBounds = null, toolbar = null) {
   const controls = new OrbitControls(camera, canvas);
   controls.mouseButtons = { LEFT: null, MIDDLE: MOUSE.ROTATE, RIGHT: MOUSE.PAN };
   // Pan horizontally at the map's framing height.
   controls.screenSpacePanning = false;
   const mapSpan = mapBounds ? Math.max(mapBounds.worldWidth, mapBounds.worldDepth) : 12;
-  const panLimit = mapSpan / 4;
-  controls.minDistance = Math.max(Math.min(mapSpan / 2, 16),
-    ((mapBounds?.relief ?? 0)/2 + .4) / Math.cos(MathUtils.degToRad(75)));
+  const panLimit = mapBounds?.panLimit ?? mapSpan / 4;
+  const standardMinimum=Math.min(mapSpan/2,16);
+  controls.minDistance = mapBounds?.floorAt ? standardMinimum*mapBounds.closeZoomFactor
+    : Math.max(standardMinimum,((mapBounds?.relief??0)/2+.4)/Math.cos(MathUtils.degToRad(75)));
   controls.maxDistance = 22;
   controls.minPolarAngle = MathUtils.degToRad(15);
   controls.maxPolarAngle = MathUtils.degToRad(75);
@@ -26,14 +28,48 @@ export function createCameraControls(camera, canvas, keyboardTarget = window, ma
     // Translate both equally: clamping must not change distance or orbit angle.
     controls.target.add(correction);
     camera.position.add(correction);
+    // The closer profile guards the sampled camera position so looking across
+    // a high shelf need not force the same zoom limit as looking down a valley.
+    if (mapBounds?.floorAt) {
+      const floor=mapBounds.floorAt(camera.position.x,camera.position.z)+.7;
+      if (camera.position.y<floor) {
+        camera.position.y=floor;
+        camera.lookAt(controls.target);
+      }
+    }
   }
 
   controls.addEventListener('change', boundTarget);
   controls.update();
   controls.saveState();
 
-  function resetView(event) {
-    if (!controls.enabled || event.key?.toLowerCase() !== 'r' || event.ctrlKey || event.altKey || event.metaKey
+  let mode = 'pan';
+  function move(dx, dy) {
+    if (mode === 'pan') controls.pan(dx, dy);
+    else {
+      const radians = 2 * Math.PI / Math.max(1, canvas.clientHeight);
+      controls.rotateLeft(dx * radians);
+      controls.rotateUp(dy * radians);
+    }
+  }
+  function zoom(scale) { controls.dollyIn(scale); }
+  const pointerInput = toolbar ? createMapPointerInput(canvas, {
+    drag: move, pinch: ratio => zoom(1 / ratio),
+  }, keyboardTarget) : null;
+  const modeButtons = toolbar ? [...toolbar.querySelectorAll('[data-camera-mode]')] : [];
+  const buttonActions = { in: () => zoom(.8), out: () => zoom(1.25), reset: () => controls.reset() };
+  const toolbarListeners = [
+    ...modeButtons.map(button => [button, () => {
+      mode = button.dataset.cameraMode;
+      for (const target of modeButtons) target.setAttribute('aria-pressed', String(target === button));
+    }]),
+    ...[...(toolbar?.querySelectorAll('[data-camera-action]') ?? [])].map(button =>
+      [button, buttonActions[button.dataset.cameraAction]]),
+  ].map(([button, fire]) => [button, () => { if (controls.enabled) fire(); }]);
+  for (const [button, fire] of toolbarListeners) button.addEventListener('click', fire);
+
+  function cameraKey(event) {
+    if (!controls.enabled || event.ctrlKey || event.altKey || event.metaKey
       || event.isComposing || event.defaultPrevented) return;
 
     // composedPath also covers editable fields inside a shadow root.
@@ -41,11 +77,18 @@ export function createCameraControls(camera, canvas, keyboardTarget = window, ma
       element.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName));
     if (typing) return;
 
+    const key = event.key?.toLowerCase();
+    const action = {
+      r: buttonActions.reset, '+': buttonActions.in, '=': buttonActions.in, '-': buttonActions.out,
+      arrowleft: () => move(24, 0), arrowright: () => move(-24, 0),
+      arrowup: () => move(0, 24), arrowdown: () => move(0, -24),
+    }[key];
+    if (typeof action !== 'function' || (key !== 'r' && canvas.ownerDocument.activeElement !== canvas)) return;
     event.preventDefault();
-    controls.reset();
+    action();
   }
 
-  keyboardTarget.addEventListener('keydown', resetView);
+  keyboardTarget.addEventListener('keydown', cameraKey);
 
   // OrbitControls owns drags begun on the canvas, even outside its rectangle.
   // Its pointerup/cancel handlers handle normal completion; focus/capture loss
@@ -78,9 +121,10 @@ export function createCameraControls(camera, canvas, keyboardTarget = window, ma
   gestureListeners.forEach(([target, type, handler]) => target.addEventListener(type, handler));
 
   return {
-    controls,
+    controls, pointerInput,
     setEnabled(enabled) {
       if (!enabled) cancelDrag();
+      pointerInput?.setEnabled(enabled);
       controls.enabled = enabled;
     },
     frameMap(aspect) {
@@ -109,8 +153,10 @@ export function createCameraControls(camera, canvas, keyboardTarget = window, ma
     },
     dispose() {
       cancelDrag();
+      pointerInput?.dispose();
+      for (const [button, fire] of toolbarListeners) button.removeEventListener('click', fire);
       gestureListeners.forEach(([target, type, handler]) => target.removeEventListener(type, handler));
-      keyboardTarget.removeEventListener('keydown', resetView);
+      keyboardTarget.removeEventListener('keydown', cameraKey);
       controls.removeEventListener('change', boundTarget);
       // OrbitControls also removes its canvas context-menu and pointer listeners.
       controls.dispose();

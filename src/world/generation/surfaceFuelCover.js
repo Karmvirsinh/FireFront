@@ -2,6 +2,7 @@ import {createNoise2D} from 'simplex-noise';
 import {seedStream} from './seed.js';
 import {sampleTerrainHeight,terrainCellGradients} from '../terrain.js';
 import {nearestOnLine,polygonDistance,positiveHeight} from './landformComposition.js';
+import {summitCoordinates} from './gaeaSummit.js';
 import {continuousRidge} from './continuousLandforms.js';
 
 export const SURFACE_FUEL_VERSION='landform-cover-v1';
@@ -22,6 +23,10 @@ export function mineralFaceReason(map,index,noise=()=>0){
   if(slope>MINERAL_FACE_MIN_DEGREES&&q.distance>width*.45&&q.distance<width*1.05&&height<bed+.6)return 'exposed-cut-bank';
  }
  if(slope<=MINERAL_FACE_MIN_DEGREES)return null;
+ // Only the exposed upper slopes of the authored butte become mineral.
+ // Other steep terrain still uses its original, landform-specific rule.
+ if(plan.summit && height > plan.summit.rise*.41 &&
+    Math.hypot(...summitCoordinates(plan.summit,x,z))<.92)return 'exposed-gaea-summit';
  const contributions=(plan.raised??[]).map(p=>map.elevation?.surface&&p.type==='ridge'?continuousRidge(p,x,z):positiveHeight(p,x,z,noise));
  const highest=Math.max(0,...contributions);
  for(const [feature,p] of (plan.raised??[]).entries()){
@@ -41,11 +46,11 @@ export function mineralFaceReason(map,index,noise=()=>0){
  return null;
 }
 
-export function applySurfaceFuelCover(map){
+export function applySurfaceFuelCover(map, include = () => true){
  const g=map.elevation?.generation,plan=g?.composition;
  const noise=plan?createNoise2D(seedStream(map.generation.seed,`${g.parameters.stream}:${plan.emphasis}`,plan.attempt)):()=>0;
  map.cells=map.cells.map((cell,index)=>{
-  if(['route','start','safe'].includes(cell.terrain))return cell;
+  if(!include(index)||['route','start','safe'].includes(cell.terrain))return cell;
   if(cell.fuelType==='none')return {...cell,surfaceCover:cell.terrain==='obstacle'?'mineral':'bare'};
   const reason=mineralFaceReason(map,index,noise);
   return reason?{...cell,fuelType:'none',surfaceCover:'mineral',surfaceReason:reason}:{...cell,surfaceCover:'vegetated'};

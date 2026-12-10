@@ -67,8 +67,8 @@ test('buffer does not add fuel or spread to roads; reset/replay clears derived h
 });
 
 test('fuel quantity sets duration at the same consumption rate, not ignition exposure', () => {
-  assert.deepEqual(FIRE_CONFIG.fuelByType, { none: 0, grass: 4, brush: 6, forest: 10 });
-  for (const fuelType of ['grass', 'brush', 'forest']) {
+  assert.deepEqual(FIRE_CONFIG.fuelByType, { none: 0, grass: 4, brush: 6, forest: 10, wood: 6 });
+  for (const fuelType of ['grass', 'brush', 'forest', 'wood']) {
     const map = { width: 2, cells: [{ fuelType: 'forest', walkable: false }, { fuelType, walkable: true }] };
     const simulation = createFireSimulation(map);
     simulation.select(0);

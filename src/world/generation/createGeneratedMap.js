@@ -1,15 +1,19 @@
+import {addSeededRiver} from './addSeededRiver.js';
+import {addSeededWater} from './addSeededWater.js';
+import {addTerrainWater} from './addTerrainWater.js';
 import {createCampMap,validateCampMap} from './createCampMap.js';
 import {createSettlementMap,validateSettlementMap} from './createSettlementMap.js';
 import { buildTerrainCandidate, buildTerrainCandidateV8, buildTerrainCandidateV9, buildTerrainCandidateV10, buildTerrainCandidateV11 } from './buildTerrainCandidate.js';
 import { createTerrainStructure } from './createTerrainStructure.js';
 import { createForestVegetation } from './createForestVegetation.js';
 import { createTerrainV1 } from './createTerrainV1.js';
-import { normalizeSeed, seedStream, V12_SETTINGS as GENERATOR_SETTINGS, V8_SETTINGS, V9_SETTINGS, V10_SETTINGS, V11_SETTINGS, V5_SETTINGS, V5_VERSION, V6_SETTINGS, V6_VERSION, V7_SETTINGS, V7_VERSION } from './seed.js';
+import { normalizeSeed, seedStream, V12_SETTINGS as GENERATOR_SETTINGS, EXPANDED_TERRAIN_SETTINGS, TERRAIN_REVIEW_SETTINGS, SUMMIT_REVIEW_SETTINGS, MOUNTAIN_REVIEW_SETTINGS, V8_SETTINGS, V9_SETTINGS, V10_SETTINGS, V11_SETTINGS, V5_SETTINGS, V5_VERSION, V6_SETTINGS, V6_VERSION, V7_SETTINGS, V7_VERSION } from './seed.js';
 import { placeEndpoints } from './placeEndpoints.js';
 import { createPathNetwork } from './createPathNetwork.js';
 import { createVegetation } from './createVegetation.js';
 import { validateGeneratedMap } from './validateGeneratedMap.js';
 import { createTerrain } from './createTerrain.js';
+import { elevationSettlementProfile } from './elevationSettlements.js';
 
 // Explicit candidate construction also lets regressions replay a previously
 // selected attempt when improved validation accepts an earlier one. Install only
@@ -83,16 +87,38 @@ export const createGeneratedMapV11=(value,factory=buildTerrainCandidateV11)=>gen
 
 // Explicit historical v12 replay; normal environments add validated settlements.
 export const createGeneratedMapV12=value=>generateProfile(value);
-function generateSettlements(value,legacy=false,withBase=false){
-  const base=createGeneratedMapV12(value);
+function generateSettlements(value,legacy=false,withBase=false,createBase=createGeneratedMapV12,preferElevation=false){
+  const base=createBase(value),profile=preferElevation ? elevationSettlementProfile(base) : undefined;
   let cause;
-  for(let attempt=0;attempt<8;attempt++)try{const map=validateSettlementMap(createSettlementMap(base,attempt,{legacy}));return withBase?{map,base}:map;}catch(error){cause=error;}
+  for(let attempt=0;attempt<8;attempt++)try{const map=validateSettlementMap(createSettlementMap(base,attempt,{legacy,profile}));return withBase?{map,base}:map;}catch(error){cause=error;}
   throw new Error(`Could not place connected settlements for seed ${base.generation.seed}. Current map retained.`,{cause});
 }
 export const createGeneratedMapV13=value=>generateSettlements(value,true);
 export const createGeneratedMapV14=value=>generateSettlements(value);
-export function createGeneratedMap(value){
- const {map,base}=generateSettlements(value,false,true),cache={};let cause;
+function generateCamps(value,createBase,preferElevation=false){
+ const {map,base}=generateSettlements(value,false,true,createBase,preferElevation),cache={};let cause;
  for(let attempt=0;attempt<8;attempt++)try{return validateCampMap(createCampMap(map,base,attempt,cache));}catch(error){cause=error;}
  throw new Error(`Could not reserve gentle camps for seed ${map.generation.seed}. Current map retained.`,{cause});
+}
+
+export const createGeneratedMapV15 = value => generateCamps(value);
+export const createGeneratedMapV16 = value => addSeededWater(createGeneratedMapV15(value), { wooden:false });
+export const createGeneratedMapV17 = value => addSeededWater(createGeneratedMapV15(value));
+export const createGeneratedMapV18 = value => addSeededRiver(createGeneratedMapV15(value), { legacy:true });
+export const createGeneratedMapV19 = value => addSeededRiver(createGeneratedMapV15(value), { woodenApproaches:false });
+export const createGeneratedMapV20 = value => addSeededRiver(createGeneratedMapV15(value));
+export const createGeneratedMap = value => addTerrainWater(createGeneratedMapV15(value));
+
+// Same settlement, terrain routing and waterways, evaluated at the larger extent.
+const createExpandedTerrain = value => generateProfile(value,settingsCandidate,EXPANDED_TERRAIN_SETTINGS);
+const createTerrainReviewBase = value => generateProfile(value,settingsCandidate,TERRAIN_REVIEW_SETTINGS);
+export const createExpandedWaterways = value => addTerrainWater(generateCamps(value,createExpandedTerrain));
+export const createTerrainReviewWaterways = value => addTerrainWater(generateCamps(value,createTerrainReviewBase));
+export function createSummitReviewWaterways(value, samples, options, settings = SUMMIT_REVIEW_SETTINGS, gaeaAsset = null, preferElevation = false) {
+  const createBase = seed => {
+    const cache = new Map();
+    const candidate = (seed, attempt) => buildTerrainCandidate(seed, attempt, settings, cache, samples, gaeaAsset);
+    return generateProfile(seed, candidate, settings);
+  };
+  return addTerrainWater(generateCamps(value, createBase, preferElevation), options);
 }

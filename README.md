@@ -4,7 +4,159 @@ FireFront is an educational 3D wildfire and evacuation simulator for a universit
 
 **Live demo:** [FireFront on GitHub Pages](https://karmvirsinh.github.io/FireFront/)
 
-## Current submission scope — November 12 Beta
+## Assignment submission — V65
+
+[Play FireFront](https://karmvirsinh.github.io/FireFront/) in a WebGL2 browser.
+Generate seed 4 to start with a reproducible map. Choose A* and Flexible under
+Evacuation setup, place an ignition and press **Start fire**. Use **Inspect
+agent** to see a route and open **Map & fuel** to inspect cells. Be the Devil
+supports multiple planned and mid-run ignitions.
+
+This public snapshot derives from the reviewed V65 checkpoint `91bfe94`.
+It runs the same simulator with procedural terrain and the cleared V40/V42
+Gaea exports. Seeds that used an excluded landform can generate a different
+layout. The local terrain catalog and comparison studies remain in the review
+checkout. See [asset credits](public/asset-credits.txt). The original
+[Assignment 6 playtest](https://karmvirsinh.github.io/FireFront/assignment-6/)
+remains available.
+
+## Historical development and replay notes
+
+## Flexible navigation playtest
+
+In **Environment**, keep the default **Path-first** to follow trails and
+endpoint areas, or choose **Flexible** to allow eligible open ground and
+fully consumed, cooled brush. Off-trail ground and its connections must
+stay within 40° on the displayed surface. Generated trails still use 20°.
+Forest, buildings, obstacles, open water and collapsed decks remain
+blocked. Either navigation mode works with A* and Dijkstra. The choice
+locks at ignition and reset unlocks it while keeping the selection.
+
+Use the `?generator=forest-rivers-v20` replay profile, generate **seed 42**, set
+**Local**, **A***, wind speed **0 km/h** and
+temperature **20 °C**, then ignite **(32,94)**. Compare separate runs with
+Path-first and Flexible. Watch the clearing just north of the northwest
+safe camp near **(37,21)**. Flexible cuts across it; Path-first approaches
+on the trail. The on-screen fire status confirms the clicked coordinate.
+
+## Weather playtest
+
+In **Fire simulation**, set wind direction (where it blows), wind speed
+(0–40 km/h), and temperature (0–40 °C). The viewport arrows show map north
+and the wind direction relative to the current camera. All controls remain
+live during a run. Reset keeps the chosen weather. Calm wind and 20 °C
+reproduce the previous spread rate. The fixed performance benchmark still
+uses neutral weather.
+
+For a matched trial, use `?generator=forest-rivers-v20`, generate **seed 42** and
+ignite **(62,47)**, the grass by
+the west end of the river bridge. Keep speed at **40 km/h** and temperature at
+**20 °C**. Compare **Toward south** and **Toward north** in separate runs.
+Watch the first wooden plank at **(62,48)**. Its automated arrival times are
+**1.25 s** southward and **5.75 s** northward, both in simulation time.
+
+## Waterway preview
+
+Use `?generator=waterways-hiker-response-v30&seed=0` to review hiker
+responses. Ignite **(53,39)** with **Local**, **A***, **Path-first** and calm
+weather at **20 °C**. Near **(58,37)** at **8.00 s**, a composed hiker turns
+away from a newly blocked step. Near **(35,58)** at **43.65 s**, another
+hiker raises one arm for about a second as the route closes.
+
+Use `?generator=waterways-origin-collapse-v29&seed=2` to review origin finishes
+and collapse. With **Local**, **A***, **Path-first** and calm weather at
+**20 °C**, ignite **(91,64)** and watch the woodland lodge near **(88,63)**.
+It catches at **2.00 s**, its interior becomes lethal at **9.50 s**, and
+it collapses at **24.00 s** in the automated replay. Reset restores the
+original finish and all 20 waiting hikers.
+
+Use `?generator=waterways-vegetation-burn-v28&seed=2` to review the
+vegetation and ground artwork. Ignite **(91,64)** with **Local**, **A***,
+**Path-first** and calm weather at **20 °C**. Watch the trail fork near
+**(86,59)** around **25 s**, **40 s** and **53 s** for burning, hot and
+cooled areas. The same replay in v27 uses the original artwork.
+
+Use `?generator=waterways-origin-fire-v27&seed=2` to review the two-kit
+origins and permanent ruins. With **Local**, **A***, **Path-first** and
+calm weather at **20 °C**, ignite vegetation at **(91,64)** and watch
+the woodland lodge at **Origin 1** near **(88,63)**. The automated replay
+shows the lodge catching at **2.00 s**, collapsing at **8.00 s**, and
+the evacuation ending with **18 evacuated, 2 lost**. Reset restores the
+lodge and its occupants.
+
+Use `?generator=waterways-origins-v26&seed=0` for three modular origins
+or `?generator=waterways-origins-v26&seed=2` for two. Both have 20 hikers
+and two round camps. The hikers start inside their buildings and walk out
+one at a time. For the seed 0 doorway replay, watch Origin 3 near
+**(10,63)** and ignite **(98,0)** with Local, A*, Path-first and calm
+weather at 20 °C. The seed 2 replay uses **(65,0)** and Dijkstra with
+the same awareness, navigation and weather.
+
+Use `?generator=waterways-outcrops-v25&seed=1` to review larger rock
+formations. View the slopes from downhill near **(99.8,60.6)** and
+**(95.5,54.8)**, the boulder near **(19.4,27.4)**, and the outcrop near
+**(83.6,47.5)**. Switch to the v24 replay for the older stone placement.
+The seed 1 bridge replay still uses ignition **(30,0)**, Local awareness,
+Path-first and calm wind.
+
+Use `?generator=waterways-rocks-v24&seed=1` for the rock-placement review.
+Compare the same slope around **(99.8,60.6)** with the v23 replay, or
+inspect the north-bank boulder at **(28.5,48.4)**. Use ignition **(30,0)**
+with Local awareness, A*, Path-first and calm wind for the scale replay.
+
+Use `?generator=waterways-tread-v23&seed=1` for the local tread and stone
+review on v21 terrain. Ignite **(30,0)** with Local, Path-first and calm
+weather to watch the bridge crossing at **x=24, z=51–58**. To see the
+fork before, during, and after a nearby fire, use ignition **(24,42)**
+and inspect the fork around **(24,46)**. Both older profiles remain available.
+
+Use `?generator=terraced-valley-v22&seed=5` to play the opt-in terraced
+valley. Start with Local awareness, A*, Path-first and neutral weather, then
+ignite **(43,0)**. Follow the hikers from the curved south-bank approach
+onto the bridge at **x=58, z=46–52**. Seed **12** turns the valley across
+the other axis, and seed **30** is dry. The regular simulator still opens
+v21 by default.
+
+In the default `forest-waterways-v21` profile, generate seed **8** for a
+narrow valley lake, **2** for a wider asymmetric basin, or **0** for a
+pinched shore. Seeds **3**, **6** and **10** show an edge-to-edge river, an
+inlet into a lake and a broadly winding river respectively. Seed **65** is dry.
+
+For the historical river and bridge replay, add
+`?generator=forest-rivers-v20` to the simulator URL and generate **seed 42**. The overview
+shows the river winding toward the far map edge. The bridge runs along
+**z=48** between dry landings at **(61,48)** and **(69,48)**. For the crossing
+playtest, use Path-first, Local awareness and ignite **(32,94)**. Both planners complete
+the first crossing at 63.70 simulated seconds and evacuate all 20 by 131.45.
+
+For a bank fire, ignite **(62,47)** to catch the west approach at **(62,48)**,
+or **(68,49)** to catch the east approach at **(68,48)**. Use separate runs.
+Each approach catches at 2 seconds and collapses at 20. Seed 22's forest
+ignition **(66,45)** still catches the deck at **(67,45)**.
+
+Add `?generator=forest-wooden-crossings-v17` to the simulator URL and generate
+seed 2 to replay the pond scenario below. The v18 and v19 river profiles
+are available through `?generator=forest-rivers-v18` and
+`?generator=forest-rivers-v19`. In v20, seed 10 gives a pond and seed 63
+gives a dry map. See the progress log for the separately versioned audits.
+
+## Wooden bridge preview
+
+In the v17 preview, generate **seed 2**,
+select Local awareness and A*, and ignite grass at **(86,19)**. The bridge
+runs along **x=85, z=18–32**. The adjacent deck starts burning after about
+2 simulated seconds. Its first section collapses at about 20 seconds, and
+gaps extend over the water as more sections burn through. Cooled gaps remain
+closed. Reset restores the deck and all 20 waiting agents.
+
+For an intact-crossing comparison on the same seed, ignite **(76,49)**.
+The automated baseline under both planners crosses the bridge and evacuates
+all 20. Open water rejects ignition and movement. Intact wooden deck can be
+selected for ignition. Some seeds produce an off-trail pond or stay dry.
+Earlier generation profiles remain available through `createGeneratedMapV16`
+and `createGeneratedMapV15`.
+
+## Accepted submission scope — November 12 Beta
 
 The accepted simulator uses **forest-camps-v15**, **104×104 logical cells**, a
 smooth 257×257 terrain surface, and **20 agents total**. Generated layouts have
@@ -83,22 +235,21 @@ The three interaction stages are **generate/inspect the environment**, **select 
 
 | Action | Control |
 | --- | --- |
-| Enter workspace | **Begin simulation**, then optional tour with Back / Next / Skip / Finish |
-| Reopen guide | **Help / Tour** during setup only |
-| Generate environment | Enter a decimal seed and press **Generate**; disabled during a run until reset |
+| Enter workspace | **Take the tour** or **Skip tour**. Use **Help / Tour** to replay the guide. |
+| Generate environment | Enter a decimal seed and press **Generate** before starting. Use **Evacuation setup** for the awareness, route planner, and navigation choices. |
 | Toggle placement | **Place ignition** button or **I** |
-| Select ignition | Stationary left-click on grass, brush or forest fuel while placement is enabled |
-| Start simulation | **Start fire**, enabled after a valid selection |
-| Reset simulation | **Reset simulation** restores fire, selection, fuel and all agents; preserves camera |
-| Zoom | Mouse wheel over the scene |
-| Pan | Right-button drag over the scene |
-| Orbit | Middle-button drag over the scene |
-| Reset camera only | **R** |
+| Select ignition | Tap or click unburned vegetation or an intact wooden deck while placement is enabled. |
+| Start simulation | **Start fire** appears after a valid selection. |
+| Reset simulation | **Reset simulation** restores fuel and all hikers, clears fire and selection, and preserves the camera. |
+| Zoom | Use **+** or **−**, scroll over the map, or pinch on touch. |
+| Pan or orbit | Select **Pan** or **Orbit** and drag with one finger or the primary mouse button. Right-drag still pans and middle-drag still orbits. |
+| Keyboard camera | Focus the map and use arrow keys in the selected drag mode and **+** or **−** to zoom. **Reset view** or **R** resets the camera. |
+| Inspect cells | Expand **Map & fuel** and tap or click the ground. |
 | Inspect outcome | **Inspect scene**, then **View results** to reopen; **Replay same map** resets; **New scenario** generates a fresh seed |
 
-The torch cursor shows blocked feedback over nonignitable ground. The amber hollow cell outline identifies the selection. Selecting another eligible cell before starting moves the single marker; bare roads and terrain sides reject ignition. Starting locks placement until simulation reset. I never selects a cell or starts fire. Left drag does not move the camera; camera gestures and panel interactions do not place ignition. Keyboard shortcuts ignore editable fields and Ctrl/Alt/Meta combinations; I also ignores held-key repeats.
+The torch cursor shows blocked ignition. The amber outline identifies the ignition cell. Select **Change ignition** to move the marker before starting. Releasing a pan, orbit, or pinch does not place ignition or open a survivor thought. Keyboard shortcuts ignore input fields, selectors and Ctrl/Alt/Meta combinations. Holding **I** does not repeatedly toggle placement.
 
-Ground treatment defines fuel coverage, including gaps between decorative trees. Full-cell scorched/ash ground and flame/ember geometry distinguish burning, hot and cool states. Burning trees remain standing until exhaustion; charred stumps remain afterward. Placement-button flames indicate placement/ignition usage, independently of whether cells are still burning. Ordinary pages respect reduced-motion preferences.
+Ground treatment defines fuel coverage, including gaps between decorative trees. Scorched ground, flames and embers distinguish burning, hot and cool states. Burning trees remain standing until exhaustion and leave charred remains. The button's flame border indicates active placement. Ordinary pages respect reduced-motion preferences.
 
 ## Demonstration scenarios
 
@@ -131,7 +282,7 @@ Both ordinary scenarios finish with **20 evacuated / 0 lost**. They show route h
 
 Only edge-sharing burning neighbors contribute exposure; new ignitions are applied together after evaluation so they cannot cascade further within that same step. One burning neighbor takes 2 simulated seconds to ignite adjacent fuel. Grass/brush/forest burn for 12/18/30 seconds respectively, followed by 8 seconds cooling. Agents move at 1.5 cells/second. A shared 50 ms fixed step keeps simulation independent of ordinary rendering rates; excess elapsed time beyond a 250 ms frame cap is discarded rather than fast-forwarding after long gaps.
 
-Fuel and base walkability are independent. Burning/hot cells are navigation hazards; burning additionally creates a one-cell eight-neighbor safety buffer. Nonfuel roads can be unsafe near fire but cannot ignite. Cooling does not change base walkability or navigation policy. Generated grass/clearings can be physically walkable while Path-first agents follow a separate mask of paths and endpoint areas; dense brush/forest and rocks remain physically blocked. Fixed-map walkability is unchanged.
+Fuel and base walkability are independent. Burning/hot cells are navigation hazards; burning additionally creates a one-cell eight-neighbor safety buffer. Nonfuel roads can be unsafe near fire but cannot ignite. Generated grass and clearings can be physically walkable while Path-first agents follow a separate mask of paths and endpoint areas. Flexible adds physically eligible off-trail ground and a traversal exception for fully consumed, cooled brush, without modifying base walkability. Fixed-map defaults are unchanged.
 
 An agent becomes **lost only when its occupied logical cell is actively burning**, checked after fire/hazard updates and before movement. Occupancy is the cell containing its continuous rendered position, including between cell centers. Nearby buffers, hot ground and trapping alone do not cause loss. Evacuated/lost states are terminal until reset. Counts always total the initial 20 agents.
 
@@ -154,7 +305,8 @@ For the existing opt-in capture, open `http://127.0.0.1:4173/FireFront/?benchmar
 ## Known limitations
 
 - Fire settings are demonstration values, not calibrated wildfire physics. No wind, moisture, slope, diagonal fire spread, smoke or predictive accuracy claim.
-- Agents may overlap. No crowd avoidance, off-path escape, health/exposure accumulation or random mortality.
+- In generated camp scenarios, agents yield before their body footprints intersect. This can create queues at narrow openings. Camp settling plays after evacuation counts update.
+- No health/exposure accumulation or random mortality.
 - Direct-active-fire loss is verified through **controlled automated fixtures**, not a visible loss demonstration on the current nonfuel-road scenarios.
 - Flat seeded generation is implemented locally; elevation, configurable/multiple ignitions, buildings/interiors, water/bridges, weather controls and alternative movement/algorithm comparisons remain deferred.
 - Small labels may require zoom on very narrow overviews. Richer assets, road-width presentation and improved ignition-button flame animation remain deferred.
@@ -222,7 +374,7 @@ Reproduce comparisons with `node scripts/compareAwareness.js`; inspect any remai
 
 The user reports all four lifecycle manual checklist items passed and accepts the replacement results icons for now. More colorful, lively icons are deferred feedback, not implemented work. No extra scenario timings or performance measurements are inferred.
 
-Entry and the optional guide lead into the existing setup dashboard. Results auto-open once when all agents are terminal, or when fire/hot ground has finished and no remaining agent has an actual Path-first route to SAFE. Temporary trapping and stale Local memory do not end a run. Actual connectivity is used only to classify outcomes; agents receive no extra hazard knowledge. Reachable-but-stalled agents remain in the run for reassessment and are reported in the status area rather than hidden by a timeout.
+Entry and the optional guide lead into the existing setup dashboard. Results auto-open once all agents are terminal, or once fire and hot ground have cleared and no remaining agent has an actual route to SAFE under the selected navigation mode. Temporary trapping and stale Local memory do not end a run. The results check uses actual connectivity without giving agents extra hazard knowledge. Reachable-but-stalled agents remain in the run for reassessment and are reported in the status area.
 
 Results freeze counts, seed/model and elapsed simulation time while remaining fire/cooling continues. Inspect scene restores camera/dashboard interaction; View results reopens the snapshot. Replay same map uses reset (same map/model/camera); New scenario chooses a fresh seed, keeps awareness and frames the replacement map. Neither reopens entry. The fixed benchmark bypasses onboarding and retains explicit Global/fixed defaults. No new generated-alpha performance measurement is claimed. See [lifecycle behavior, classification and manual checklist](docs/lifecycle.md).
 
@@ -360,7 +512,9 @@ human-scaled shelter, tents, seating, partial fencing, marker and unlit ring.
 No whole-camp pad covers the terrain. Camps are selected on gentle ground without
 flattening hills; props follow the authoritative surface. **Agents now evacuate
 inside the accessible assembly area**, rather than at the old hut doorstep.
-There is no capacity/interior/destruction system; overlapping agents remain possible.
+Current generated camp sessions use collision-aware walking after arrival
+with reserved table, tent and assembly spots. Camp settling leaves the
+evacuation result unchanged. See [human agents](docs/human-agent-art.md).
 
 For a current example: generate **seed8**, Local, ignite **(49,12)**. Automated
 A*/Dijkstra runs both finish at55.95simulation seconds with20evacuated; production

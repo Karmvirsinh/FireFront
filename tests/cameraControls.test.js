@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { createCameraControls } from '../src/rendering/createCameraControls.js';
+import { createMapPointerInput } from '../src/ui/createMapPointerInput.js';
 
 function emit(target, type, properties = {}) {
   const event = new Event(type, { cancelable: true });
@@ -10,7 +11,7 @@ function emit(target, type, properties = {}) {
   return event;
 }
 
-function fixture(mapBounds = null) {
+function fixture(mapBounds = null, toolbar = null) {
   // Exercise the actual installed OrbitControls with a small DOM event stand-in.
   const document = new EventTarget();
   const canvas = new EventTarget();
@@ -24,7 +25,7 @@ function fixture(mapBounds = null) {
   const camera = new PerspectiveCamera(45, 1280 / 720, 0.1, 100);
   camera.position.set(7, 6, 9);
   camera.lookAt(0, 0, 0);
-  const navigation = createCameraControls(camera, canvas, keyboard, mapBounds);
+  const navigation = createCameraControls(camera, canvas, keyboard, mapBounds, toolbar);
   navigation.frameMap(camera.aspect);
   const { controls } = navigation;
   function drag(button, dx, dy, modifiers = {}) {
@@ -226,4 +227,59 @@ test('canvas owns outside drags; release/cancel/focus loss retire them; panel ca
     f.drag(2, 50, 40);
     closeVector(f.camera.position, disposed);
   }
+});
+
+test('primary tap, drag, pinch and cancellation share a single decision for map consumers', () => {
+  const canvas = new EventTarget();
+  const host = new EventTarget();
+  canvas.setPointerCapture = () => {};
+  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 400 });
+  const moved = [], pinches = [], selections = [], thoughts = [];
+  const input = createMapPointerInput(canvas, { drag: (...move) => moved.push(move),
+    pinch: scale => pinches.push(scale) }, host);
+  input.listen(event => selections.push(event.pointerType));
+  input.listen(event => thoughts.push(event.pointerType));
+  function finger(type, x, id = 1, pointerType = 'touch') {
+    emit(canvas, 'pointer' + type, { pointerId: id, pointerType, isPrimary: id === 1,
+      clientX: x, clientY: 200, button: 0, buttons: type === 'up' ? 0 : 1 });
+  }
+  finger('down', 100, 1, 'mouse'); finger('move', 103, 1, 'mouse'); finger('up', 103, 1, 'mouse');
+  assert.deepEqual(moved, []);
+  assert.deepEqual(selections, ['mouse']);
+  finger('down', 100); finger('move', 200); finger('move', 100); finger('up', 100);
+  assert.deepEqual(moved, [[100, 0], [-100, 0]]);
+  finger('down', 100); finger('down', 200, 2); finger('move', 250, 2);
+  finger('up', 250, 2); finger('up', 100);
+  assert.deepEqual(pinches, [1.5]);
+  finger('down', 110); emit(host, 'blur'); finger('up', 110);
+  assert.deepEqual(selections, ['mouse']);
+  finger('down', 110); finger('up', 110);
+  assert.deepEqual(selections, ['mouse', 'touch']);
+  assert.deepEqual(thoughts, selections);
+  input.dispose();
+});
+
+test('visible camera buttons and focused map keyboard bindings leave seed editing alone', () => {
+  const makeButton = dataset => Object.assign(new EventTarget(), { dataset,
+    setAttribute(name, value) { this[name] = value; } });
+  const modes = ['pan', 'orbit'].map(cameraMode => makeButton({ cameraMode }));
+  const actions = ['in', 'out', 'reset'].map(cameraAction => makeButton({ cameraAction }));
+  const { canvas, document, keyboard, camera, controls, navigation } = fixture(null, {
+    querySelectorAll: selector => selector === '[data-camera-mode]' ? modes : actions,
+  });
+  const initial = camera.position.clone();
+  emit(actions[0], 'click');
+  assert.ok(camera.position.length() < initial.length());
+  emit(actions[2], 'click');
+  closeVector(camera.position, initial);
+  emit(modes[1], 'click');
+  assert.equal(modes[1]['aria-pressed'], 'true');
+  assert.equal(modes[0]['aria-pressed'], 'false');
+  document.activeElement = { tagName: 'INPUT' };
+  assert.equal(emit(keyboard, 'keydown', { key: 'ArrowLeft' }).defaultPrevented, false);
+  document.activeElement = canvas;
+  assert.equal(emit(keyboard, 'keydown', { key: 'ArrowLeft' }).defaultPrevented, true);
+  assert.ok(camera.position.distanceTo(initial) > .1);
+  closeVector(controls.target, new Vector3());
+  navigation.dispose();
 });

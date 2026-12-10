@@ -5,8 +5,8 @@ export function createAwarenessControls(panel, simulation, onChange, { lockedToG
     select.value=simulation.agents.awareness;
     select.disabled=lockedToGlobal||simulation.started;
     note.textContent=lockedToGlobal ? 'Fixed regression / benchmark: Global Awareness.'
-      : select.value==='local' ? `Local: ${simulation.agents.detectionRadius}-cell radius; cautious retries after 5 s trapped.`
-        : 'Global: agents know all current hazards and wait for a complete safe route.';
+      : select.value==='local' ? 'Local agents discover danger as they get close.'
+        : 'Global agents know where all current hazards are.';
   }
   function change() {
     if(select.disabled||lockedToGlobal||simulation.started||!simulation.setAwareness(select.value)) {refresh();return;}

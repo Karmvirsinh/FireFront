@@ -2,12 +2,18 @@ import { createGeneratedMap } from '../world/generation/createGeneratedMap.js';
 import { freshSeed } from '../app/startup.js';
 
 export const TOUR_STEPS = [
-  ['.camera-hints', 'Camera controls', 'Wheel to zoom, right-drag to pan, middle-drag to orbit. R resets only the camera.'],
-  ['.generation-actions', 'Environment', 'Enter a seed and Generate a forest. The same seed gives the same map. Reset replays the current map instead.'],
-  ['.awareness-setting', 'Awareness', 'Local agents discover nearby hazards; Global agents know current hazards. A* or Dijkstra uses that same knowledge to route to a reachable safe destination.'],
-  ['.simulation-actions', 'Fire', 'Place ignition or I enables selection. Click vegetation, then use the separate Start fire button. Bare trails cannot ignite.'],
-  ['.agent-counts', 'Evacuation counts', 'Follow waiting, evacuating, trapped, evacuated and lost agents. Temporary trapping can recover.'],
-  ['#reset-simulation', 'Reset and results', 'Reset preserves your camera, planner and awareness choices. Results let you replay, generate a new scenario or inspect the scene.'],
+  ['#camera-tools', 'Explore the map',
+    'Choose Pan or Orbit and drag with your mouse or trackpad. Scroll or use + and − to zoom. Reset view returns the camera to its starting position.',
+    'Choose Pan or Orbit and drag with one finger. Pinch or use + and − to zoom. Reset view returns the camera to its starting position.'],
+  ['.run-panel', 'Choose an ignition',
+    'Select Place ignition, then click vegetation or an intact wooden deck. Start fire sends the agents looking for safety.',
+    'Select Place ignition, then tap vegetation or an intact wooden deck. Start fire sends the agents looking for safety.'],
+  ['#fire-weather', 'Try changing the weather',
+    'Change wind or temperature before or during a run and watch how the fire spreads.'],
+  ['.agent-counts', 'Read the outcome',
+    'Follow the evacuation counts. When results appear, choose Inspect scene to explore, then select a visible survivor to read a thought.'],
+  ['#reset-simulation', 'Try another run',
+    'Reset simulation clears the fire and returns the agents to their starting places. To compare A* and Dijkstra, change the route planner under Evacuation setup and try the same ignition.'],
 ];
 
 // A single modal owner outside replaceable map sessions. No animation/timer loop.
@@ -19,8 +25,10 @@ export function createLifecycleUI({ application, doc = document, host = window, 
   dialog.innerHTML = `
     <section data-screen="entry">
       <p class="eyebrow">Forest evacuation simulator</p><h2 id="entry-title">FireFront</h2>
-      <p>Generate a forest environment and explore how wildfire affects evacuation.</p>
-      <button type="button" data-action="begin">Begin simulation</button>
+      <p>Choose where the fire starts and watch how the agents find safety.</p>
+      <p>The agents move on their own.</p>
+      <div class="dialog-actions"><button type="button" data-action="begin">Take the tour</button>
+      <button type="button" data-action="enter">Skip tour</button></div>
     </section>
     <section data-screen="tour" hidden>
       <p id="tour-progress" class="eyebrow"></p><h2 id="tour-title"></h2><p id="tour-text"></p>
@@ -47,7 +55,6 @@ export function createLifecycleUI({ application, doc = document, host = window, 
   doc.body.append(highlight, dialog);
   const help = doc.querySelector('#help-tour');
   const viewResults = doc.querySelector('#view-results');
-  const warning = doc.querySelector('#lifecycle-status');
   const reset = doc.querySelector('#reset-simulation');
   const input = doc.querySelector('#seed-input');
   const q = selector => dialog.querySelector(selector);
@@ -60,9 +67,11 @@ export function createLifecycleUI({ application, doc = document, host = window, 
     target.addEventListener(type, fn, options); listeners.push(() => target.removeEventListener(type, fn, options));
   }
   function close(restore = true) {
+    const leavingIntroduction = restore && (screen === 'tour' || screen === 'entry');
     screen = null; highlight.hidden = true;
     application.current?.view?.setInteractionEnabled?.(true);
     if (dialog.open) dialog.close();
+    if (leavingIntroduction) application.current?.view?.highlightEndpoints?.();
     if (restore) {
       const destination = returnFocus?.isConnected && returnFocus.tabIndex >= 0 && !returnFocus.disabled ? returnFocus
         : !viewResults.hidden ? viewResults : !help.disabled ? help : reset;
@@ -82,25 +91,27 @@ export function createLifecycleUI({ application, doc = document, host = window, 
   function positionTour(scroll = false) {
     if (screen !== 'tour') return;
     const target = doc.querySelector(TOUR_STEPS[step][0]);
-    if (scroll) target.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' });
+    if (scroll) target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
     const r = target.getBoundingClientRect();
     const width = host.innerWidth, height = host.innerHeight;
     Object.assign(highlight.style, { left: `${r.left - 5}px`, top: `${r.top - 5}px`,
       width: `${r.width + 10}px`, height: `${r.height + 10}px` });
     const box = dialog.getBoundingClientRect();
     const below = r.bottom + 16;
-    const top = below + box.height < height - 12 ? below : Math.max(12, r.top - box.height - 16);
+    const above = r.top - box.height - 16;
+    const top = below + box.height < height - 12 ? below : Math.max(12, above);
     dialog.style.top = `${Math.min(top, Math.max(12, height - box.height - 12))}px`;
     dialog.style.left = `${Math.max(12, Math.min(r.left, width - box.width - 12))}px`;
   }
   function tour() {
-    if (application.current?.simulation.started) return;
     show('tour', 'tour-title');
     q('#tour-progress').textContent = `Guide ${step + 1} of ${TOUR_STEPS.length}`;
-    q('#tour-title').textContent = TOUR_STEPS[step][1]; q('#tour-text').textContent = TOUR_STEPS[step][2];
+    const [, title, text, touchText] = TOUR_STEPS[step];
+    q('#tour-title').textContent = title;
+    q('#tour-text').textContent = touchText && host.matchMedia?.('(pointer: coarse)').matches ? touchText : text;
     action('back').disabled = step === 0;
     action('next').textContent = step === TOUR_STEPS.length - 1 ? 'Finish' : 'Next';
-    positionTour(true); action('next').focus();
+    positionTour(true); action('next').focus({ preventScroll: true });
   }
   function results() {
     const outcome = application.current?.simulation.outcome;
@@ -117,13 +128,11 @@ export function createLifecycleUI({ application, doc = document, host = window, 
   function refresh() {
     if (closed) return;
     const simulation = application.current?.simulation;
-    const uiState = [simulation, simulation?.started, simulation?.outcome, simulation?.stalledAfterFire];
+    const uiState = [simulation, simulation?.outcome];
     if (lastUIState && uiState.every((value, i) => value === lastUIState[i])) return;
     lastUIState = uiState;
-    help.disabled = benchmark || !simulation || simulation.started;
+    help.disabled = benchmark || !simulation;
     viewResults.hidden = !simulation?.outcome;
-    warning.textContent = simulation?.stalledAfterFire
-      ? 'An actual route exists, but agents are waiting. Local reassessment continues; no completion is recorded. Report persistent stalling.' : '';
     if (!simulation?.outcome) {
       shownOutcome = null;
       if (screen === 'results') close();
@@ -132,6 +141,7 @@ export function createLifecycleUI({ application, doc = document, host = window, 
     }
   }
   listen(action('begin'), 'click', () => { entered = true; step = 0; tour(); });
+  listen(action('enter'), 'click', () => { entered = true; close(); });
   listen(help, 'click', () => { step = 0; tour(); });
   listen(action('back'), 'click', () => { if (step > 0) { step--; tour(); } });
   listen(action('next'), 'click', () => { if (step === TOUR_STEPS.length - 1) close(); else { step++; tour(); } });
@@ -139,17 +149,29 @@ export function createLifecycleUI({ application, doc = document, host = window, 
   listen(action('inspect'), 'click', () => close());
   listen(viewResults, 'click', results);
   listen(action('replay'), 'click', () => { close(false); reset.click(); reset.focus(); refresh(); });
-  listen(action('new'), 'click', () => {
-    if (benchmark) return;
+  listen(action('new'), 'click', async () => {
+    if (benchmark || action('new').disabled) return;
+    const previous = application.current;
     try {
       // Build/validate before replacing. Retain the old run if generation fails.
-      const seed = randomSeed(); const map = generator(seed);
+      const seed = randomSeed();
+      let map = generator(seed);
+      if (map?.then) {
+        action('new').disabled = true;
+        q('#result-error').textContent = 'Preparing map…';
+        map = await map;
+        if (closed || screen !== 'results' || application.current !== previous) return;
+      }
       const awareness = application.current.simulation.agents.awareness;
       application.replaceMap(map, { awareness });
       input.value = String(seed); input.removeAttribute('aria-invalid');
       doc.querySelector('#generation-status').textContent = 'New scenario ready. Select one ignition to begin.';
       close(false); input.focus(); refresh();
-    } catch { q('#result-error').textContent = 'New scenario could not be created. Please retry or inspect the scene.'; }
+    } catch {
+      if (!closed && screen === 'results') q('#result-error').textContent = 'New scenario could not be created. Please retry or inspect the scene.';
+    } finally {
+      if (!closed) action('new').disabled = benchmark;
+    }
   });
   listen(dialog, 'cancel', event => { event.preventDefault(); if (screen !== 'entry') close(); });
   listen(dialog, 'keydown', event => {

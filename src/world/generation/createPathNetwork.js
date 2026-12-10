@@ -1,10 +1,27 @@
 // Build an ordinary forest graph first; endpoints attach only after it exists.
-export function createPathNetwork({ start, safeZone }, settings, random, terrainRouting = null) {
+export function createPathNetwork({ start, safeZone }, settings, random, terrainRouting = null, anchors = []) {
   const euclidean = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const manhattan = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.z - b.z);
   const index = p => p.z * settings.width + p.x;
   const count = settings.nodeMin + Math.floor(random() * (settings.nodeMax - settings.nodeMin + 1));
-  const nodes = [];
+  const nodes = [...anchors];
+  // Establish broad coverage first, drawing actual slope-safe sites from
+  // each quadrant before packing additional nodes into the terrain.
+  if (settings.adaptableNetwork) {
+    const margin = settings.nodeMargin ?? 8;
+    const inQuadrant = (p, xSide, zSide) => (p.x < settings.width/2) === xSide
+      && (p.z < settings.height/2) === zSide;
+    for (const xSide of [true,false]) for (const zSide of [true,false]) {
+      const sites = [];
+      for (let z=margin; z<settings.height-margin; z+=2) for (let x=margin; x<settings.width-margin; x+=2) {
+        const p = {x,z};
+        if (inQuadrant(p,xSide,zSide) && terrainRouting.allowed[index(p)]
+          && [start,safeZone].every(q=>euclidean(p,q)>=7)
+          && nodes.every(q=>euclidean(p,q)>=settings.nodeSpacing)) sites.push(p);
+      }
+      if (sites.length) nodes.push(sites[Math.floor(random()*sites.length)]);
+    }
+  }
   // Bounded rejection sampling: no grid template and no vegetation randomness consumed.
   for (let attempt = 0; nodes.length < count && attempt < 600; attempt++) {
     const p = { x: (settings.nodeMargin ?? 8) + Math.floor(random() * (settings.width - 2*(settings.nodeMargin ?? 8))),
@@ -32,10 +49,16 @@ export function createPathNetwork({ start, safeZone }, settings, random, terrain
   };
   const degree = Array(count).fill(0), parent = Array.from({length:count}, (_,i)=>i), tree = [];
   const root = i => { while (parent[i] !== i) i = parent[i]; return i; };
+  const shelfEdge = anchors.length === 2 ? pairs.find(edge=>edge.a===0&&edge.b===1) : null;
+  if (shelfEdge) {
+    tree.push(shelfEdge);
+    parent[0]=1;
+    degree[0]=degree[1]=1;
+  }
   for (const edge of pairs) {
     const ra = root(edge.a), rb = root(edge.b);
     if (ra === rb || degree[edge.a] >= 3 || degree[edge.b] >= 3
-      || edge.length > 38 || tree.some(other => crosses(edge, other))) continue;
+      || edge.length > (settings.maxTreeLink ?? 38) || tree.some(other => crosses(edge, other))) continue;
     tree.push(edge); parent[ra] = rb; degree[edge.a]++; degree[edge.b]++;
     if (tree.length === count - 1) break;
   }
@@ -66,6 +89,7 @@ export function createPathNetwork({ start, safeZone }, settings, random, terrain
       for (const pivot of [edge.a, edge.b]) {
         if (degree[pivot] !== 2) continue;
         for (const removed of graphPath(edge.a, edge.b, tree)) {
+          if (removed === shelfEdge) continue;
           if (removed.a === pivot || removed.b === pivot || edge.length > removed.length + 8
             || tree.some(other => other !== removed && crosses(edge, other))) continue;
           if (!swap || edge.length-removed.length < swap.cost) swap={edge,removed,cost:edge.length-removed.length};
@@ -97,11 +121,13 @@ export function createPathNetwork({ start, safeZone }, settings, random, terrain
     }
     return line;
   }
-  function candidate(a,b,kind) {
-    const bend=(random()*2-1)*Math.min(5,euclidean(a,b)*0.22);
-    for(const offset of terrainRouting ? [bend] : [bend,-bend*0.5,0]) {
+  function candidate(a,b,kind,contour=false) {
+    const bend=contour?0:(random()*2-1)*Math.min(5,euclidean(a,b)*0.22);
+    const offsets = !terrainRouting ? [bend,-bend*0.5,0]
+      : settings.adaptableNetwork && kind==='tree' && !contour ? [bend,0,-bend] : [bend];
+    for(const offset of offsets) {
       const line=terrainRouting ? terrainRouting.route(a,b,cells,offset) : rasterize(a,b,offset), directSteps=manhattan(a,b);
-      if (!line) return null;
+      if (!line) continue;
       if(line.length-1>directSteps*1.8) continue;
       const interior=line.filter(p=>manhattan(p,a)>4&&manhattan(p,b)>4);
       if(interior.some(p=>cells.has(index(p)))) continue;
@@ -134,9 +160,9 @@ export function createPathNetwork({ start, safeZone }, settings, random, terrain
     connections.push({kind,from:{...a},to:{...b},...metrics,...extra});
   }
   for(const edge of tree) {
-    const a=nodes[edge.a],b=nodes[edge.b],geometry=candidate(a,b,'tree');
+    const a=nodes[edge.a],b=nodes[edge.b],geometry=candidate(a,b,'tree',edge===shelfEdge);
     if(!geometry) throw new Error('Tree connection would cross or closely parallel a trail.');
-    install(a,b,'tree',geometry,{fromNode:edge.a,toNode:edge.b});
+    install(a,b,'tree',geometry,{fromNode:edge.a,toNode:edge.b,...(edge===shelfEdge?{shelf:true}:{})});
   }
   const edges=[...tree];
   for(let opportunity=0;opportunity<settings.maxLoopConnections;opportunity++) {

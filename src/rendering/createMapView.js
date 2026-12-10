@@ -1,17 +1,23 @@
+import { createEndpointMarker } from './evacuationMarkers.js';
+import { createFireAtmosphere } from './fireAtmosphere.js';
+import {createWaterView} from './createWaterView.js';
 import {createBuildingView} from './createBuildingView.js';
+import {createValleyRocks} from './createValleyRocks.js';
 import {createVegetationView} from './createVegetationView.js';
 import {createSurfaceMaterials} from './surfaceMaterials.js';
 import {prepareSurfaceGeometry} from './prepareSurfaceGeometry.js';
 import { createCanopyLayout } from './createCanopyLayout.js';
-import { sampleTerrainHeight } from '../world/terrain.js';
+import { sampleTerrainHeight, sampleTraversalHeight } from '../world/terrain.js';
 import { createTerrainTiles, createTerrainSkirt } from './terrainGeometry.js';
 import * as THREE from 'three';
+import { createTrailFuelMarks } from './trailFuelMarks.js';
 import { createFireView } from './createFireView.js';
+import { createVegetationBurnView } from './createVegetationBurnView.js';
 import { getMapRendering } from '../world/mapContract.js';
 
 const COLORS = {
   obstacle: 0x8c9698, vegetation: 0x527648, route: 0xe0c58e,
-  start: 0x478ecb, safe: 0x55b69b, clearing: 0xc5bd8b, building: 0x80654d, camp: 0x937651,
+  start: 0x478ecb, safe: 0x55b69b, clearing: 0xc5bd8b, building: 0x80654d, camp: 0x937651, water: 0x588c89, bridge: 0x846446,
 };
 const FIRE_COLORS = { burning: 0x67482f, 'burned-hot': 0x332a29, 'burned-cool': 0x4e5663 };
 const FUEL_COLORS = { brush: 0x527648, grass: 0x91aa59, forest: 0x345b44 };
@@ -28,7 +34,13 @@ export function createMapView(map) {
   const group = new THREE.Group();
   const buildingView=map.buildings?.length?createBuildingView(map):null;
   if(buildingView)group.add(buildingView.group);
-  const resources = [];
+  const resources = [], endpointMarkers = [];
+  let fireStarted = false, tourClosedAt = -Infinity;
+  const waterView = createWaterView(map);
+  if (waterView) group.add(waterView.group);
+  const valleyRocks=map.pathNetwork?.treadLines && import.meta.env
+    ? createValleyRocks(map,`${import.meta.env.BASE_URL}comparison/kenney/`) : null;
+  if (valleyRocks) group.add(valleyRocks.group);
   const transform = new THREE.Object3D();
   const color = new THREE.Color();
   function positionFor(x, z, y = 0) {
@@ -86,12 +98,15 @@ export function createMapView(map) {
   // Current terrain-first environments adopt Beta artwork. Historical/fixed
   // rendering fixtures keep their original decoration path for comparison.
   const vegetationView=map.generation?.settings?.terrainFirst?createVegetationView(map):null;
+  const vegetationBurn=map.rendering?.vegetationBurnArtwork
+    ?createVegetationBurnView(map,vegetationView?.firePoses??new Map(),surfaceFinish?.treadImage):null;
+  if(vegetationBurn)group.add(vegetationBurn.group);
   const forestCells=[],decorationByCell=new Map(),rocks=[];
   let treeHeight=1;
   map.cells.forEach((cell,index)=>{
     const x=index%map.width,z=Math.floor(index/map.width);
     tiles.setColorAt(index,color.setHex(groundColor(cell,index)));
-    if(cell.terrain==='obstacle'&&x>=decorationBounds.x0&&x<=decorationBounds.x1&&z>=decorationBounds.z0&&z<=decorationBounds.z1&&x%4===0&&z%4===0)rocks.push(positionFor(x,z,.12));
+    if(!valleyRocks&&cell.terrain==='obstacle'&&x>=decorationBounds.x0&&x<=decorationBounds.x1&&z>=decorationBounds.z0&&z<=decorationBounds.z1&&x%4===0&&z%4===0)rocks.push(positionFor(x,z,.12));
   });
   tiles.instanceColor.needsUpdate=true;
   if(vegetationView){group.add(vegetationView.group);forestCells.push(...vegetationView.treeCells);}
@@ -179,14 +194,34 @@ export function createMapView(map) {
     group.add(sprite);
     resources.push(texture, material);
   }
-  for (const item of labels) {
+  if (map.rendering?.evacuationReadability) {
+    for (const [kind, sites] of [['origin', map.origins], ['safe', map.safeZones]]) {
+      for (const [index, site] of sites.entries()) {
+        const bunker = map.shelters?.some(shelter => shelter.id === site.id && shelter.kind === 'bunker');
+        const title = kind === 'origin' ? 'Start ' : bunker ? 'Bunker ' : 'Safe Zone ';
+        const text = title + (index + 1);
+        const legacyLabel = labels.find(item => (item.campId ?? item.buildingId) === (site.buildingId ?? site.id));
+        const legacyWidth = kind === 'safe' ? Math.min(1.8, legacyLabel?.width ?? 1.8) : legacyLabel?.width ?? 2.8;
+        const marker = createEndpointMarker(document, kind, text, legacyWidth);
+        const { sprite, resources: markerResources } = marker;
+        endpointMarkers.push(marker);
+        if (kind === 'safe') sprite.userData.shelterId = site.id;
+        const building = map.buildings.find(b => b.id === (site.buildingId ?? site.id));
+        const lift = kind === 'origin' ? 2.05 : 1.52;
+        sprite.position.set(...positionFor(site.x, site.z, lift));
+        if (building) sprite.position.y = building.baseY + lift;
+        group.add(sprite);
+        resources.push(...markerResources);
+      }
+    }
+  } else for (const item of labels) {
     const camp=map.buildings?.find(b=>b.kind==='safe'&&b.id===(item.campId??item.buildingId));
     if(camp){
       const x=camp.entrance%map.width,z=Math.floor(camp.entrance/map.width);
       // Existing ground-offset labels can land across a tent/roof depending on
       // facility orientation. Lift a compact label over the outside arrival.
       label(item.text,x,z,Math.min(item.width,1.8),camp.baseY+1.65-sampleTerrainHeight(map,x+.5,z+.5));
-    }else label(item.text, item.x, item.z, item.width);
+    }else label(item.text, item.x, item.z, item.width, item.lift);
   }
 
   // Hollow square marks the exact logical cell, unlike the tapered active flames.
@@ -209,27 +244,43 @@ export function createMapView(map) {
     mesh.renderOrder = 2;
     return mesh;
   }
-  const marker = outline(map.cellSize, 0.045, 0x302619);
-  marker.name = 'ignition-selection';
-  const amber = outline(map.cellSize - 0.02, 0.04, 0xffbf54);
-  amber.position.y = 0.002;
-  marker.add(amber);
-  marker.visible = false;
-  group.add(marker);
+  const trailFuel = createTrailFuelMarks(map);
+  if (trailFuel) group.add(trailFuel.group);
+  const ignitionMarkers = [];
+  function addIgnitionMarker() {
+    const marker = outline(map.cellSize, 0.045, 0x302619);
+    marker.name = 'ignition-selection';
+    const amber = outline(map.cellSize - 0.02, 0.04, 0xffbf54);
+    amber.position.y = 0.002;
+    marker.add(amber);
+    marker.visible = false;
+    group.add(marker);
+    ignitionMarkers.push({marker,amber});
+  }
   const fireView = createFireView(map, {
     treeCells: new Set(forestCells), treeHeight, vegetationPoses:vegetationView?.firePoses,
   });
   group.add(fireView.group);
+  const atmosphere = map.rendering?.fireAtmosphere ? createFireAtmosphere(map, vegetationView?.firePoses) : null;
+  if (atmosphere) group.add(atmosphere.group);
 
-  function syncFire(simulation) {
+  function syncFire(simulation, seconds = 0) {
+    fireStarted = simulation.started;
+    vegetationBurn?.setTime(seconds);
+    atmosphere?.setTime(seconds);
     for (const index of simulation.takeChanges()) {
       const cell = simulation.cells[index];
-      surfaceFinish?.setFireState(index,cell.state);
+      trailFuel?.sync(index,cell.state);
+      buildingView?.sync?.(index, cell);
+      waterView?.sync(index, cell);
+      if (map.cells[index].terrain !== 'bridge') surfaceFinish?.setFireState(index,cell.state);
       vegetationView?.sync(index,cell.state);
+      vegetationBurn?.sync(index,cell);
       tiles.setColorAt(index, color.setHex(FIRE_COLORS[cell.state] ?? groundColor(map.cells[index], index)), cell.state === 'unburned');
       tiles.instanceColor.addUpdateRange(index * 3, 3);
       tiles.instanceColor.needsUpdate = true;
-      fireView.sync(index, cell.state);
+      atmosphere?.sync(index, cell, seconds);
+      if (!cell.originId) fireView.sync(index, cell.state);
       for (const decoration of decorationByCell.get(index) ?? []) {
         const matrix = decoration.matrix.clone();
         const tree = decoration.mesh.name.startsWith('forest-');
@@ -252,16 +303,21 @@ export function createMapView(map) {
       }
     }
     surfaceFinish?.flush();
-    marker.visible = simulation.selected !== null && !simulation.started;
-    if (simulation.selected !== null) {
-      const x = simulation.selected % map.width;
-      const z = Math.floor(simulation.selected / map.width);
+    const selected = simulation.started ? [] : simulation.ignitionCells ?? (simulation.selected === null ? [] : [simulation.selected]);
+    while (ignitionMarkers.length < selected.length) addIgnitionMarker();
+    for (const [i,{marker,amber}] of ignitionMarkers.entries()) {
+      const index = selected[i];
+      marker.visible = index !== undefined && !simulation.started;
+      if (!marker.visible) continue;
+      const x = index % map.width;
+      const z = Math.floor(index / map.width);
       marker.position.set(...positionFor(x, z, 0.025));
+      marker.position.y = sampleTraversalHeight(map,x+.5,z+.5)+.025;
       if (map.elevation) for (const part of [marker, amber]) {
         const vertices=part.geometry.getAttribute('position');
-        const center=sampleTerrainHeight(map,x+.5,z+.5);
+        const center=sampleTraversalHeight(map,x+.5,z+.5);
         for(let v=0;v<vertices.count;v++) vertices.setY(v,
-          sampleTerrainHeight(map,x+.5+vertices.getX(v)/map.cellSize,
+          sampleTraversalHeight(map,x+.5+vertices.getX(v)/map.cellSize,
             z+.5+vertices.getZ(v)/map.cellSize)-center);
         vertices.needsUpdate=true; part.geometry.computeBoundingSphere();
       }
@@ -271,12 +327,27 @@ export function createMapView(map) {
   return {
     group,
     ground:tiles,
+    waterPicking: waterView?.picking,
+    vegetationWind: vegetationView?.wind,
     syncFire,
-    animate: fireView.animate,
+    syncShelters(states) { buildingView?.syncShelters(states); },
+    atmosphere,
+    highlightEndpoints(seconds) { tourClosedAt = seconds; },
+    animate(seconds, reducedMotion, waterSeconds = seconds, waterStill = reducedMotion, cameraPosition) {
+      for (const marker of endpointMarkers) marker.animate(seconds, fireStarted, reducedMotion, seconds - tourClosedAt, cameraPosition);
+      fireView.animate(seconds, reducedMotion);
+      waterView?.animate?.(waterSeconds, waterStill);
+      buildingView?.animate?.(seconds, reducedMotion);
+    },
     dispose() {
+      trailFuel?.dispose();
+      atmosphere?.dispose();
       fireView.dispose();
+      waterView?.dispose();
       vegetationView?.dispose();
+      vegetationBurn?.dispose();
       buildingView?.dispose();
+      valleyRocks?.dispose();
       group.children.forEach((child) => { if (child.isInstancedMesh) child.dispose(); });
       resources.forEach((resource) => resource.dispose());
     },

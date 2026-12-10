@@ -179,3 +179,62 @@ settlements and `createGeneratedMapV13()` its earlier counts. Origin cabins/spaw
 base terrain and original trail/bypass graph remain. V15 fuel connectivity can
 change due to actual camp/setback clearing. Historical timings are not current
 v15claims. Rendering uses the same height sampler and accepted material coverage.
+
+
+## Water and bridge surface (v16)
+
+`water` is optional. The basin descriptor has a center, radius and shoulder in
+grid units, and a level in world units. The authoritative elevation is the
+locally graded bed. The water plane is occluded by the bank at the shoreline.
+`wetCells` conservatively reserves whole shoreline cells at the logical grid
+resolution. Open-water cells have no fuel and are outside the movement graph.
+
+Each bridge records a straight run of deck cells and its two dry approach
+cells. Deck cells are nonfuel and walkable. When a bridge exists,
+`water.trailElevation` holds the original slope-checked trail surface. The deck
+mesh clips that surface to its footprint, and agent placement and slope checks
+use the same surface. Ground picking compares bed, water and deck intersections.
+The generator avoids grading camps, setbacks, buildings and approach terrain.
+
+### Burnable decks (v17)
+
+Static bridge cells are walkable and have fuel type `wood`. Each section
+retains the existing trail surface and is represented by one removable
+floor mesh. Fire state owns `collapsed` and runtime walkability. Exhaustion
+marks a section permanently unsafe for the current run, including after
+cooling. This closure enters the shared hazard mask and the authoritative
+movement guard. Local awareness learns it through normal sensing or contact.
+Reset clears collapse and restores the mesh without changing the seeded map.
+The bed and open water remain a separate, nonflammable surface below the
+wood. Ignition picking selects visible floor or nonfuel water.
+
+### Winding channels (v18)
+
+A river replaces the optional pond basin with `water.river`: ordered source
+to outlet points with grid-space x/z and radius, world-space water level, and
+the downstream axis and direction. The locally graded fine terrain defines
+the bed and bank. The renderer clips water against those same fine triangles.
+Logical wet cells conservatively reserve the shoreline for fire and movement.
+River bridges use the existing wooden deck cells, with dry trail heights
+preserved at each joint. The generator chooses a dry profile, a pond, or a
+suitable lowland channel. The v17 factory and preview selector replay ponds.
+
+
+### Narrow crossing retry (v19)
+
+Only after the original v18 search finds no usable river, v19 can retry a
+candidate that flooded a bent trail or junction. The channel tapers locally
+around the rejected crossing. The original deck surface, dry approaches,
+camp exclusions, terrain grading checks and initial-route validation still
+apply. The retry changes no ignition or navigation rule. The v18 factory
+and preview selector provide the original layout for each seed.
+
+
+### Wooden approaches (v20)
+
+A selected river bridge can extend by one existing dry trail cell per end
+when the cell adds eligible contact with vegetation under the existing
+vertical rule. The next cell must be a dry trail landing, and the deck run
+must stay clear of side junctions and protected facilities. The accepted
+cell joins the same deck array and uses the original trail height. It follows
+the same rendering, movement, fire, collapse and reset behavior.

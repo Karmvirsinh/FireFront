@@ -1,4 +1,4 @@
-import { terrainCellGradients } from '../src/world/terrain.js';
+import { sampleTerrainHeight, sampleTraversalHeight, terrainCellGradients } from '../src/world/terrain.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Color, Matrix4, Vector3 } from 'three';
@@ -10,6 +10,7 @@ import { createScene } from '../src/rendering/createScene.js';
 import { createApplication } from '../src/app/createApplication.js';
 import { measureScenario } from '../scripts/measurePacing.js';
 import { createGeneratedMapV12 as createGeneratedMap } from '../src/world/generation/createGeneratedMap.js';
+import { createTerracedValley } from '../src/world/generation/createTerracedValley.js';
 import { createGenerationControls } from '../src/ui/createGenerationControls.js';
 
 function smallMap() {
@@ -218,9 +219,12 @@ test('repeated real scene/control replacement releases loops, observers, GPU res
       const oldTime = old.simulation.time; const draws = renderer.draws;
       staleFrame(100000); assert.equal(old.simulation.time, oldTime); assert.equal(renderer.draws, draws);
       assert.equal(f.loops.size, 1); assert.equal(f.observers.size, 1);
+      const people = f.renderers.at(-1).scene.getObjectsByProperty('name', 'human-agents');
+      assert.equal(people.length, 1);
+      assert.equal(people[0].getObjectByName('agent-jackets').count, f.app.current.map.spawnCells.length);
       assert.equal(f.host.listeners.get('keydown').size, keyCount);
-      assert.equal(f.doc.listeners.get('visibilitychange').size, 2,
-        'one FPS visibility handler and one camera gesture-cancellation handler');
+      assert.equal(f.doc.listeners.get('visibilitychange').size, 3,
+        'one FPS visibility handler and one each for legacy drags and primary map input');
       assert.equal(f.exports.filter((element) => !element.removed).length, 2);
       emit(f.host, 'keydown', { key: 'i' });
       assert.equal(f.nodes['place-ignition'].attributes['aria-pressed'], 'true', 'one shortcut handler, one toggle');
@@ -302,6 +306,37 @@ test('off-center relevant regions remain valid default/reset targets within navi
     emit(f.host, 'keydown', { key: 'r' }); f.tick();
     assert.ok(renderer.camera.position.distanceTo(overview) < 1e-9);
     assert.equal(f.app.current.view.performanceInfo().cameraDefault, true);
+  } finally { f.close(); }
+});
+
+test('terraced-valley zoom and orbit retain surface clearance, picking and the reset view', () => {
+  const f=fixture();
+  try {
+    f.app.replaceMap(createTerracedValley(5));f.tick();
+    const {map,view}=f.app.current,camera=f.renderers.at(-1).camera,overview=camera.position.clone();
+    for(let n=0;n<60;n++)emit(f.canvas,'wheel',{deltaY:-120,deltaMode:0,clientX:480,clientY:350});
+    f.tick();
+    const zoomed=camera.position.clone();
+    assert.ok(zoomed.distanceTo(overview)>55);
+    for(let n=0;n<6;n++){
+      const gesture={pointerId:1,pointerType:'mouse',button:1,buttons:4};
+      emit(f.canvas,'pointerdown',{...gesture,clientX:480,clientY:350});
+      emit(f.doc,'pointermove',{...gesture,clientX:580,clientY:300});
+      emit(f.doc,'pointerup',gesture);
+      f.tick();
+      const surface=sampleTerrainHeight(map,camera.position.x/map.cellSize+map.width/2,
+        camera.position.z/map.cellSize+map.height/2);
+      assert.ok(camera.position.y>=surface+.7-1e-8);
+    }
+    assert.ok(camera.position.distanceTo(zoomed)>1);
+    emit(f.host,'keydown',{key:'r'});f.tick();
+    assert.ok(camera.position.distanceTo(overview)<1e-8);
+    for(const i of [43,map.camps[0].entrance,map.water.bridges[0].cells[2]]){
+      const x=i%map.width+.5,z=Math.floor(i/map.width)+.5;
+      const p=new Vector3((x-map.width/2)*map.cellSize,sampleTraversalHeight(map,x,z),
+        (z-map.height/2)*map.cellSize).project(camera);
+      assert.equal(view.pickCell(31+(p.x+1)*f.viewport.clientWidth/2,87+(1-p.y)*f.viewport.clientHeight/2),i);
+    }
   } finally { f.close(); }
 });
 

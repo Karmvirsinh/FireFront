@@ -97,6 +97,43 @@ test('reverse logical iteration order gives identical per-step results', () => {
   }
 });
 
+test('uniform grass arrival times do not depend on actual evaluation order in either wind setting', () => {
+  const width = 19;
+  const center = 9 * width + 9;
+  const map = mapOf(...Array.from({ length: width }, () => 'g'.repeat(width)));
+  function arrivals(speedKmh, reverse) {
+    const sim = run(map, center);
+    sim.setWeather({ direction: 'east', speedKmh, temperatureC: 20 });
+    if (reverse) {
+      // Reverse evaluation without moving the cells or changing the wind.
+      Object.defineProperty(sim.cells, 'forEach', {
+        value(callback) {
+          for (let i = this.length - 1; i >= 0; i--) callback(this[i], i, this);
+        },
+      });
+    }
+    const ticks = new Array(map.cells.length).fill(null);
+    ticks[center] = 0;
+    for (let tick = 1; tick <= 1600; tick++) {
+      sim.advance(0.05);
+      for (const i of sim.takeChanges()) {
+        if (sim.cells[i].state === 'burning') ticks[i] = tick;
+      }
+    }
+    assert.ok(ticks.every(Number.isInteger));
+    return ticks;
+  }
+  for (const speed of [0, 40]) {
+    const result = arrivals(speed, false);
+    assert.deepEqual(result, arrivals(speed, true));
+    assert.equal(result[center + width], 40);
+    assert.equal(result[center - width], 40);
+    assert.equal(result[center + 3], speed ? 75 : 120);
+    assert.equal(result[center - 3], speed ? 345 : 120);
+    if (!speed) assert.equal(result[center + width + 1], 60);
+  }
+});
+
 test('spread reset/replay is repeatable across ordinary rendering intervals and clears exposure', () => {
   const map = createFixedMap();
   const original = structuredClone(map);

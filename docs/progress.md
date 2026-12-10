@@ -1515,3 +1515,3286 @@ The 22 passing focused camp/navigation/pacing checks and completed dev/preview
 smoke evidence above are reused for this accepted checkpoint. Release build/diff
 checks, production ZIP and short final smoke/deployment verification follow.
 No new benchmark or feature/cosmetic expansion is part of release preparation.
+
+
+## 2026-11-21 — Seeded water and bridges
+
+Started from clean main at the accepted beta `756dbff` on
+`codex/seeded-water-bridges`. Normal generation now uses `forest-water-v16`.
+The prior camp profile remains available through `createGeneratedMapV15`.
+
+A named seed stream searches for gentle terrain around existing trails and
+off-trail sites. A local basin blends into the surrounding terrain. A straight
+trail crossing keeps its original fine walking surface as a timber bridge
+between dry approaches. Camp reservations and buildings are outside the
+grading footprint. Open water blocks movement and has no fuel. Bridge cells
+are walkable and nonfuel. Both planners use the same graph, and generation
+validates the 20-degree limit and initial reachability from all 20 spawns.
+A seed can produce an off-trail pond, or stay dry if no suitable site exists.
+
+For seed **2**, Local awareness and ignition **(76,49)**, automated A* and
+Dijkstra runs crossed the full bridge at **x=85**, between banks **z=18** and
+**z=32**, first completing the crossing at 44.35 simulated seconds. Both runs
+evacuated all 20 at 58.00 seconds. The tests also check actual mesh/agent
+height, wet-cell picking, nonfuel fire isolation, blocked water, reset, exact
+seed replay, and disposal. The 21-test focused run passed, and the four water
+tests passed again after adding a direct deck/water mesh height assertion.
+Production build and diff checks passed with the existing bundle warning.
+
+Production preview rendered seed 2, rejected an ignition click on open water,
+and completed the A* run with 20 evacuated, zero lost, and zero trapped at
+58.00 seconds. Reset restored 20 waiting. Regenerating seed 8 then seed 2
+succeeded. No warning or error appeared in the checked browser console.
+Human review of the bank appearance and crossing remains pending.
+
+
+## Assignment 6 — Wooden bridge increment
+
+Saved the existing pond and walkable bridge work as `703e827` on
+`codex/seeded-water-bridges`, based on `756dbff`. Production now generates
+`forest-wooden-crossings-v17`; the v16 terrain and crossing layout are
+available for comparison. The new increment is uncommitted.
+
+Each wood section starts with six fuel units (18 seconds of burning at the
+existing consumption rate). Adjacent connected sections share fire exposure.
+For a mixed wood/ground edge, sample three points along the shared edge and
+allow spread if a pair of surfaces comes within 0.25 world units vertically.
+This is a simplified contact rule. The existing ground-to-ground spread stays
+unchanged. Open water has no fuel, and exhausted sections have no fuel left.
+The plank mesh and its horizontal hardware disappear on exhaustion. Supports
+can stay. A cooled gap is still closed. Both planners use the same closure
+mask. Local agents observe a closure or discover it at attempted entry.
+Only active burning at the occupied cell causes direct loss.
+
+Inspected the locally installed Kenney Nature Kit 2.1 ZIP and its CC0 license.
+It contains wooden center/side and complete bridge meshes, including
+`bridge_center_wood.glb`, `bridge_side_wood.glb`, and `bridge_woodNarrow.glb`,
+plus fence pieces including `fence_simpleLow.glb`. The inspected bridge files
+group their deck and details into fixed meshes. Original light modular
+geometry was selected for exact bank fit and section-level floor removal.
+No new Kenney assets or downloads were needed. A low deck uses timber
+stringers and short piers. Longer or higher crossings use railings and
+supports. The low design applies through 7 world units of bank-to-bank span
+and 0.45 of wet-span clearance; either excess selects the raised design.
+Both use the same-width, slope-checked deck. The raised design and its
+proximity behavior were exercised with a controlled same-scale fixture.
+
+Browser review on the production preview used seed **2**, **A***, **Local**
+and bank-grass ignition **(86,19)**. On the bridge at **x=85, z=18–32**,
+flames became visible on the deck, followed by a visible gap over water.
+The intact deck accepted ignition selection and open water rejected it.
+Reset restored the entire deck and 20 waiting agents. The inspected
+browser console showed no warnings or errors. The full baseline crossing
+at seed 2 **(76,49)** was rechecked by automated runs with both planners
+and all 20 evacuated. Human visual/peer acceptance remains pending.
+The existing requirements checklist records the remaining Assignment 6
+commitments, with wind and temperature next after bridge acceptance.
+
+The targeted regression run passed 60 tests. The additional missing-section
+fire isolation test passed separately. The production Vite build passed
+with the existing large-chunk warning, and the final diff check passed.
+
+The user subsequently accepted the burnable bridge increment for the river baseline.
+
+
+## Seeded rivers in the main simulator
+
+The manually accepted burnable bridge increment was checkpointed separately
+as `1798593`. River work remains uncommitted on `codex/seeded-rivers`.
+
+The v18 generator searches low ground toward a boundary outlet, rounds
+terrain-driven bends, varies the channel width and blends the locally graded
+bank into existing ground. It preserves every fine triangle used by dry
+trails and excludes camp reserves and approaches. Suitable trail intersections
+reuse the existing wooden crossing and slope validation. Unsuitable channels
+fall back to the pond generator. V18 seed 10 is a pond and seed 63 is dry.
+The accepted v17 seed 2 remains available via the generator query parameter.
+
+The final production preview showed seed 42's full river in overview, rejected
+ignition on open water and finished with 20 evacuated, zero lost and zero
+trapped in 131.45 simulated seconds (A*, Local, ignition (32,94)). Reset
+restored 20 waiting. Generating seed 63 then seed 42 restored the channel.
+The preview also loaded the accepted v17 seed 2 pond. Automated traces
+tracked an agent from bank (62,48) to (68,48) through every deck cell by
+63.00 simulated seconds with each planner and verified full evacuation.
+The 28-test focused suite, production build and diff check passed. Human
+visual review of rivers remains pending.
+
+Follow-up: seed 42 has no fuel-to-deck contact edges. Seed 22 ignition
+(66,45) transfers from forest to deck (67,45), which burns and collapses.
+This was verified by a deterministic fire trace.
+
+
+## River follow-up on November 22
+
+The user reported that the v18 manual river checklist passed on
+`codex/seeded-rivers`. This feedback applies to the reviewed build. The
+new fallback remains uncommitted for review.
+
+Audited both approaches on six river bridges across seeds 1, 2, 18,
+22 and 42. Three of the 12 approaches had eligible vegetation edges.
+Seed 2 in the river profile has contact (41,41) → (40,41), seed 18 has
+(37,57) → (37,58), and seed 22 has (66,45) → (67,45). In the other
+approaches, adjacent cells were water or bare ground. There were no
+height-only rejections in this small sample. Checking rendered deck
+vertices and woodland model footprints found no deck-to-cell mismatch.
+Seed 42 has bare trail at both ends and wet cells along each side.
+A deterministic seed 22 trace ignited bank forest (66,45), then the deck
+at (67,45) burned at 2.00 seconds and collapsed at 20.00 seconds.
+The contact rule, road fuel and water boundaries were not expanded.
+
+Consecutive seeds 0–23, with one first rejection counted per failed
+candidate. Run `node scripts/auditRivers.mjs 0 24 --legacy` for v18 or
+`node scripts/auditRivers.mjs 0 24` for v19.
+
+| Result | V18 | V19 |
+| --- | ---: | ---: |
+| River attempted | 18 | 18 |
+| River accepted | 5 | 6 |
+| Intended pond | 3 | 3 |
+| Intended dry | 3 | 3 |
+| Attempt replaced by pond | 13 | 12 |
+| Attempt replaced by dry | 0 | 0 |
+| Generation failure | 0 | 0 |
+
+Leading original candidate rejections were bent or branched wet trails
+(179), camp or facility setbacks (150), and lateral trail junctions (25).
+The v19 retry tapers the channel locally around a rejected crossing only
+when the original search fails. It recovered seed 23; the five accepted
+v18 river layouts in the sample remained eligible on the original search.
+Seed 42 geometry is tested against v18, and seed 2 in v17 still replays the
+accepted pond. Many candidates remain unsuitable after the extra retry.
+
+The 29-test focused run and separate seed 23 regression passed, along with
+the production build and final diff check. Seed 23 retains routes for all
+20 spawns under both planners and passes the existing slope validator.
+
+
+## One-cell wooden approaches
+
+Both seed 42 banks qualified, so v20 converts (62,48) and (68,48) from
+existing dry trail to the same wooden deck data as the rest of the crossing.
+Seed 42 test: ignition (62,47) catches (62,48), or ignition (68,49) catches
+(68,48), in separate runs. Both first light and first collapse were 2.00
+and 20.00 simulated seconds, respectively. Seed 22 (66,45) still lights
+(67,45). The river and vegetation layout plus v19 replay are preserved.
+New dry landings are (61,48) and (69,48). Wind and temperature are next.
+
+All 19 focused tests, the production build and the diff check passed. Both
+planners crossed the extended bridge and evacuated all 20 in the intact
+seed 42 regression at (32,94). The added planks reset visually and logically.
+
+River checkpoint records the user-reported v18 manual checklist pass.
+The latest seed 42 plank ignition and collapse timings were verified in
+automated runs. No separate v20 manual pass was reported.
+
+
+## Assignment 6 fire weather
+
+River and wooden-approach checkpoint: `9c643c6`. Its history records the
+user-reported v18 manual checklist pass and automated v20 seed 42 timings.
+
+Weather changes only exposure through already eligible fire edges. A burning
+neighbor contributes its existing rate multiplied by
+`(1 + 0.65 × windSpeed/40 × alignment) × (1 + 0.02 × (temperature−20))`.
+Alignment is the dot product between the direction from the burning cell
+to its neighbor and the wind's map direction. Controls bound speed to
+0–40 km/h and temperature to 0–40 °C. The coefficients are illustrative
+simulation settings. The default is 0 km/h and 20 °C. Reset preserves settings
+and a live update applies on the next fixed step without rewriting stored
+exposure. Existing fuel, contact, burnout, cooling, navigation and loss
+rules still apply. The map arrow uses the camera's right and up directions
+to project the actual world direction. The benchmark keeps the old neutral
+settings.
+
+Automated matched trials used the same row of forest fuel and the same
+center ignition. Values are simulated seconds at equal distances of three
+cells east and west.
+
+| Trial | East | West |
+| --- | ---: | ---: |
+| Calm, 20 °C | 6.00 | 6.00 |
+| Toward east, 40 km/h, 20 °C | 3.75 | 17.25 |
+| Toward west, 40 km/h, 20 °C | 17.25 | 3.75 |
+| Toward east, 20 km/h, 20 °C | 4.65 | 9.00 |
+| Toward east, 20 km/h, 0 °C | 7.65 | 14.85 |
+| Toward east, 20 km/h, 40 °C | 3.30 | 6.45 |
+
+At 40 km/h, reversing eastward wind to westward at 0.50 s kept stored
+exposure. The immediate west neighbor caught at 1.65 s and the east
+neighbor at 3.90 s. Neutral seed 42 ignition (62,47) still lit plank (62,48)
+at 2.00 s and collapsed it at 20.00 s. For the browser landmark trial, the
+same plank caught at 1.25 s with southward wind and 5.75 s with northward
+wind, both at 40 km/h and 20 °C. These times are automated measurements.
+Flexible navigation is next after weather review.
+
+Production preview showed km/h and °C, updated the map arrow when changing
+direction, and accepted a wind reversal and temperature change while seed
+42's selected fire remained burning. Reset restored 20 waiting agents
+while preserving northward 40 km/h and 40 °C. Console was clear. Camera
+orbit projection was verified in the automated camera test. The 50-test
+focused run, production build and diff check passed. Weather is uncommitted
+on `codex/seeded-rivers`.
+
+The user accepted the weather checklist. This checkpoint records that
+acceptance alongside the automated weather timings and qualified browser checks.
+
+## Assignment 6 — Flexible navigation
+
+Weather was checkpointed separately at **db27e5f**. Flexible is now
+selectable in the Environment setup. Path-first remains the default and
+the fixed benchmark mode. Ignition locks the selector; reset preserves
+the selection and clears per-agent navigation knowledge.
+
+Flexible adds slope-safe open ground and fully consumed, cooled brush.
+Both planners and emergency buffer escape share that graph. Full triangle
+gradients from the displayed surface bound each off-trail cell and its
+connecting edges, including fine ledges between cell centers. Generated
+trails retain their 20° generation limit. Existing deck entrances and
+authoritative hazard checks still block open water and collapsed spans.
+Local learns that brush has opened only in sensing range; Global can use
+current traversability. The final result's reachability check uses the
+selected mode without revealing information to agents. The settled rule
+permits fully consumed, cooled brush under the 40° limit and keeps cooled
+forest blocked. The 50° prototype is unchanged.
+
+The automated seed 42 comparison uses Local Awareness, A*, calm wind,
+20 °C and ignition (32,94). Both modes evacuate all 20. Flexible leaves
+the trail network at (37,21) at 9.70 simulated seconds, in a clearing
+north of the northwest safe camp, and finishes at 96.00 s. Path-first
+stays in the network and finishes at 131.45 s. The rendering regression
+checks the agent instance against sampled ground height at that crossing.
+
+Production preview loaded seed 42 with Path-first selected by default.
+Browser automation selected Flexible, ignited (32,94), observed the
+locked selector, then reset to 20 waiting with Flexible still selected
+and unlocked. No console errors were captured. Route differences,
+slope limits and collapsed-crossing safety were verified in automated
+simulation checks. The 62 focused tests, production build and Git diff
+check passed. Human visual review of the matched routes is next.
+
+### Flexible review — seeds 7666 and 645
+
+The original ignition coordinates and seed 645 weather were unavailable.
+The following controlled replays used the v20 map and 50 ms simulation
+steps. Times and counts below are automated evidence.
+
+**Seed 7666:** Local, Flexible, wind toward east at 40 km/h, 20 °C,
+ignition (72,13). Both planners sent agent ID 7 toward the lake. At
+4.65 s from (67,15), Local still had a nominal route to either camp
+(191 steps to Camp 1 and 126 to Camp 2); the actual graph already had
+neither. At 4.70 s the agent sensed the closure and stopped at (67,15).
+At that same tick both knowledge views, tested with both planners, had
+no route to either camp. Flood fill found a single hazard boundary on
+the agent's side, trail cell (71,15). It was unburned but buffered by
+burning deck (72,14) and vegetation (72,15). The agent's own cell was safe,
+so buffer-escape permission did not apply. The first bridge section had
+collapsed by 20 s. At the 150 s observation limit both runs had 10
+evacuated and 10 trapped. The first stall was a genuine closure.
+
+**Seed 645:** Global, Flexible, calm, 20 °C, ignition (87,87), beside the
+east origin's direct route. The generated east origin had seven agents.
+At ignition both planners found a 22-step route from agent ID 7's spawn
+(93,86) to Camp 1. A* chose (92,86) first and Dijkstra chose (93,85).
+The Dijkstra replay reproduced the side-trail observation: (93,85) is
+trail and (93,84) is an off-trail clearing. A* initially crossed grass
+directly west of the origin.
+On the frozen 3.00 s snapshot from (90,85), both found minimum costs
+of 18 to Camp 1 and 53 to Camp 2.
+
+| Time | Planner and cell | Camp / intended step | What triggered movement or replanning before the fix |
+| --- | --- | --- | --- |
+| 3.00 s | A*, (90,85) | Camp 1, (89,85) | That step entered the new fire buffer. The agent returned to its cell center and rerouted via (90,84). |
+| 4.00 s | A*, (90,84) | Camp 1, (89,84) | Cells farther along its path became buffered. The revised route still used (89,84) first. |
+| 5.00 and 5.50 s | A*, (89,84) | Buffer escape, (89,83) | Unrelated new buffers at (84,89) and (84,84) aborted a still-legal escape and pulled the agent back. |
+| 6.25 s | Dijkstra, (87,83) | Buffer escape, (87,82) | New buffers elsewhere triggered the same unnecessary turn-back. |
+
+Before the fix agent 7 stayed long enough for (89,84) to ignite at 7.40 s
+in the A* replay. A* finished with 19 evacuated and 1 lost; Dijkstra
+finished with 20 evacuated. The correction keeps Flexible agents on a
+still-valid buffer escape. A changed exit or a directly hazardous step
+can still invalidate it. The focused regression covers both planners
+and awareness models, including rejection of a newly hot next step.
+Applying the correction to Path-first changed a historical v5 replay
+time, so the correction is scoped to Flexible. Under the controlled
+seed 645 settings, both planners finished with 20 evacuated at 94.70 s
+after the fix. The user's original two-of-ten outcome was not reproduced.
+
+All 52 focused tests passed, including the historical Path-first replay
+timings. The production build and Git diff check passed. Manual replays
+of these two controlled cases remain open for review.
+
+### Assignment 6 · Kenney humans, body clearance and camp settling
+
+The user confirmed the original hiker scale, grounding, bridge crossing
+and reset checks. Manual review of the Kenney replacement and camp
+settling is pending. Flexible navigation, its escape correction and the
+opt-in grass exposure trial retain their existing review status.
+
+- The normal simulator loads Kenney Blocky Characters 2.0 civilian
+  `character-a.glb` (CC0), with the original `static` and `walk` clips
+  and atlas. The character is 0.494 world units tall. Independent gait
+  phases follow actual displacement, with sampled terrain and deck boot
+  grounding. The rig and license details are recorded in
+  [human agent art](human-agent-art.md).
+- Generated camp sessions use actual body clearance on each proposed
+  step. Contact can cause a queue or a short pass. Other steps keep their
+  ordinary movement. All movement remains subject to the existing graph
+  and hazard checks. Safe arrivals count at the assembly area, then walk
+  to reserved shelter, tent or overflow spots, including after results.
+  Reset clears reservations and pose history.
+- Automated seed 42, Local / A* / Path-first, calm at 20 °C, ignition
+  (32,94): the west bank was reached at 63.70 simulated seconds. All 20
+  evacuated at 168.85 s versus 131.45 s in the previous no-yield replay.
+  The measured minimum active body-center separation was 0.184 world
+  units. All 20 settled after arrivals, using table positions, tents and
+  open overflow. The model/traffic, human art, Flexible, grass exposure,
+  scene lifecycle and river suites passed 36 focused tests. Production
+  build and diff checks passed.
+- Browser preview recognized (32,94), showed 20 evacuating at ignition
+  and restored 20 waiting on reset and regeneration with a clear error
+  console. The deterministic browser frame sequence shows a cabin group,
+  bridge gait at 62.00/62.20/62.40 s, an agent entering an open tent and
+  a reserved shelter-table position. No new benchmark was recorded.
+
+### Assignment 6 · Live gait, civilian roster and camp presentation
+
+- The playable seed 42 production preview reproduced the sliding look
+  with the browser's reduced-motion preference enabled. The previous
+  ready-to-walk pose stayed static while the agent translated. Reduced
+  motion now blends the distance-driven gait with the standing pose.
+  The full gait keeps its distance per stride, with slightly stronger
+  arm motion for readability. The live instance tracked across the
+  bridge alternated both arms and legs. A second agent held a standing
+  pose while the queue stopped and resumed its gait after the pause.
+- Six original Kenney Blocky Characters 2.0 civilian models and their
+  matching atlases are used under CC0. Every origin has a deterministic
+  mix. Scale, slope and deck grounding, independent phases and reset
+  are covered by focused checks. The standing height is still 0.494
+  world units. See [human agent art](human-agent-art.md).
+- The original A-frame geometry and proportions are restored. The path
+  passes beside its center seam and the actor leans through the opening.
+  In the live preview the tent occupant was visible while entering and
+  hidden after reaching the interior. One overflow occupant per camp
+  can stroll once all agents have terminal states. These short walks
+  pause and use the same prop, reservation and body-clearance checks.
+  The automated seed 42 replay still recorded 20 evacuated at 168.85 s
+  and reset to 20 waiting. The 36 focused tests passed.
+- Live production captures followed continuously moving agent 9 around
+  57–64 s and agent 5 through the west-side queue around 89–111 s.
+  The production replay recorded 20 evacuated at 168.85 s. After Inspect,
+  an overflow occupant strolled around 186–189 s with the result unchanged.
+  Reset showed 20 waiting, and the final production preview generated
+  seed 42 without console errors. Production build and diff checks passed.
+  Captures are stored outside the repository. Human review of the new
+  presentation remains pending.
+
+### Local replanning near the collapsed crossing on seed 38618
+
+- Replayed the reported v20 scenario using Local awareness, Dijkstra,
+  Flexible, southwest wind at 40 km/h, 20 °C and ignition at (39,56).
+  At 95 s an agent routed back toward bridge cell (44,58) after its
+  retry marked the already observed collapse as uncertain. Confirmed
+  eligible off-trail routes reached the fuel-free camp border, but the
+  closer route relied on cooled brush the agent had yet to observe.
+- Local agents now remember witnessed deck gaps until reset. They
+  still retry temporary fire and heat warnings, and still learn about
+  cooled brush through local sensing. In the automated replay all 20
+  evacuated at 326.30 s. Before the fix two agents were still moving
+  at 350 s. No new terrain, fire or exploration rules were added.
+
+### Assignment 6 · Loss markers and survivor thoughts
+
+- Lost civilians disappear from the character batches. One small
+  low-poly skull-and-bones marker stays at each actual loss position.
+  It is grounded on the terrain or deck. If a supporting section
+  collapses, it drops to the visible bed/bank or the water surface,
+  using the rendered water mesh. Markers stay in Inspect scene and
+  clear on reset or scene replacement.
+- A local bank of 60 short thoughts uses a separate seeded sequence
+  per agent. Bridge thoughts require an observed bank-to-bank crossing.
+  Shelter thoughts require reaching a table spot. Static bubbles appear
+  on click/tap or occasionally over a visible, evacuated camp occupant.
+  Each camp displays one bubble at a time. Occupants hidden inside tents
+  are excluded, and reset clears the display and thought sequence.
+- A controlled bridge fixture triggered a real direct-fire loss at a
+  fractional cell position. It verified one marker across updates,
+  its drop from the deck to the water and clearing on reset. A second
+  trapped agent produced no marker. The 29 focused tests and production
+  build passed, including a seed 42 tap/auto/Inspect/reset check with
+  the existing 20 evacuated at 168.85 simulated seconds. In production
+  preview, clicking a visible survivor at SAFE 1 displayed their
+  thought. Fire, routing and results rules were kept unchanged.
+- Playable marker check: generate seed 7, choose Local, A* and
+  Flexible with calm wind at 20 °C, then ignite (71,51). The
+  automated replay observed a loss at (73,51) at 4.00 s. Production
+  preview reproduced losses and showed the ground markers by Origin 1.
+  It also confirmed automatic and clicked thoughts at SAFE 1, a click
+  in Inspect after the unchanged seed 42 result, and reset to 20
+  waiting with zero lost and no bubbles. The error console was clear.
+
+### Assignment 6 · Lake-side route diagnosis
+
+- The screenshot's seed and ignition are unconfirmed. The controlled comparison
+  used historical v20 seed 7666, ignition (72,13), A*, Flexible, Local, calm
+  wind and 20 °C, with body clearance enabled.
+- At 4.65 simulated seconds, agent 7 at (67,15) planned a route to either
+  camp with its observed hazards, but neither was legal on the actual map.
+  At 4.70 s it became trapped as it observed the buffer over the approach
+  (71,15), a 5.2° trail cell. The buffer came from the burning deck (72,14)
+  and forest (72,15). It moved again during buffer escape at 8.50 s.
+- The deck (72,14) collapsed at 20 s. Cooled brush (71,16) became physically
+  eligible by 40 s, but could not reconnect around the water and forest.
+  Forest (72,15) and (72,16) remained blocked after cooling. Later the
+  tracked agent was labeled Evacuating but was stationary while yielding
+  to agent 5 near (68,14). The lost deck was beyond its sensing radius.
+  Its Local graph could still see an optimistic route. The actual graph
+  had neither camp reachable through the end of cooling at 292.35 s.
+  The comparison ended with 10 evacuated, none lost and 10 stranded.
+  No routing defect was reproduced, so this increment leaves the rules alone.
+
+### Assignment 6 · Survivor thoughts at different zoom levels
+
+- The 60-line seeded bank includes everyday fear, uncertainty and relief.
+  Bridge and shelter thoughts still require a recorded crossing or table
+  arrival. Selection filters the eight most recently shown lines where
+  alternatives exist. Visible evacuated camp occupants remain the only
+  speakers, with one display per camp and tent occupants excluded.
+- Readable cards narrow as projected survivor size decreases. At overview
+  the card becomes an ellipsis button, which opens the same thought at
+  readable size. Presentation is static and separate from simulation time.
+- Production preview verified the historical seed 42 run at (32,94):
+  20 evacuated in 168.85 simulated seconds, readable close and overview
+  thoughts, an opened thought within the 430 px layout, and a readable
+  thought in Inspect scene after results. The browser error log was
+  clear. The rotated camera projection was verified in the focused test.
+
+### Assignment 6 · Terrain-shaped waterways
+
+- `forest-waterways-v21` uses seeded basin shapes aligned to lower local
+  ground, lowland edge-to-edge rivers and inlets with a level join into a
+  lake. A broad winding reach provides an additional river form. Tributaries
+  and oxbows are deferred. Banks and water share the sampled fine terrain
+  triangles. A shoreline cell with partially visible water is conservatively
+  reserved as a whole cell for ignition, spread and movement, except where a
+  wooden deck provides a crossing.
+- Overviews use seeds 8 (narrow valley lake), 2 (asymmetric basin),
+  0 (cove), 3 (edge-to-edge reach), 6 (lake inlet) and 10 (broad winding
+  reach). Seed 65 is a separately checked intentional dry map.
+- Consecutive seeds 0–31 produced 6 valley lakes, 11 asymmetric lakes,
+  8 cove lakes, 1 edge-to-edge reach, 3 lake inlets, 2 winding reaches,
+  zero dry maps and 1 generation failure. Of 18 intended channels,
+  6 retained a river (3 via an alternate channel form), and 12 fell back
+  to a lake. There were 13 intended lakes and one intended dry seed.
+  The dry target, seed 30, failed historical v20's base-map generation
+  as well, before water placement. It retains the current map.
+- Common rejected candidate checks in the same sweep were bent or
+  branched wet trails (621), camp/facility setbacks (386) and lateral trail
+  junctions (211). These count candidate failures, not seeds. Bridgeable
+  approaches and protected areas still limit river frequency.
+- Historical pond, crossing and bank-ignition replays remain selectable
+  as v17, v18, v19 and v20. Sixty-four focused tests across two runs,
+  the production build and the whitespace check passed. The tests cover
+  visible-water picking and blocked wet cells, routes from all spawns,
+  deterministic seed replay,
+  historical bridge contact/burnout/reset, and survivor card/indicator
+  switching without changing the seed 42 evacuation outcome.
+- The production preview displayed seed 6's inlet and rejected ignition
+  on its open water. No browser errors appeared. Human review of the
+  water shapes and mouse-driven orbit remains pending.
+
+### Assignment 6 · Opt-in terraced valley
+
+- `?generator=terraced-valley-v22&seed=5` runs in the normal simulator.
+  The regular URL and explicit `?generator=forest-waterways-v21` retain
+  v21. The new profile samples a seed-specific low valley, occupied middle
+  shelf and high ridge on the existing 104×104 logical grid and 257×257
+  surface. It reserves the inlet, basin and straight deck corridor before
+  choosing settlement sites. Seed 12 has the perpendicular valley
+  orientation and a wider crossing. Seed 30 is dry.
+- Continuous alignments are intersected with grid edges to derive trail
+  occupancy and one steering point per traversed cell. The same points
+  drive the tread mask and Path-first walking. Terrain validation checks
+  every complete trail face and crossing against 20°. Gentle shelf paths
+  and broad bank bends are demonstrated here. A ridge-access switchback
+  through rough upland is outside this demonstrated layout. Flexible
+  navigation still uses its existing 40° rules and logical grid.
+- Seeded worn turf, compacted earth and woodland shoulder litter blend
+  into the existing substrate. Local CC0 Nature Kit assets
+  `rock_smallFlatB.glb`, `rock_smallA.glb`, and `rock_largeA.glb`
+  serve as pebbles, medium stones, and blockers. Local slope and relief
+  inform clustering in the spirit of the original terrain studies. Original
+  cabin, bunkhouse and ranger station variants use the verified origin
+  footprints. Camps retain their round layout and setbacks.
+- The existing Gaea 512×512 Sandstone Butte export was inspected as an
+  offline reference for a broad crest and lower channels. The valley uses
+  procedural terrain and existing landform blending code. This pass
+  produced no new Gaea export and imports none of that data into v22.
+- Consecutive seeds 0–31 produced 18 river-to-lake layouts, eight valley
+  lakes, five asymmetric lakes and one intentional dry map. None fell
+  back or failed generation. There were 14 maps with two origins and 18
+  with three. Every map had two camps and all 20 spawns reached at least
+  one camp at setup. The same sample's v21 audit had 12 river-to-lake
+  fallbacks and one base-map failure.
+- The seed 5 replay uses ignition (43,0), Local, Path-first, calm and
+  20 °C. Both A* and Dijkstra reached the far bank at 31.75 simulated
+  seconds and evacuated all 20 at 143.45 simulated seconds in automated
+  replays. The production browser matched that A* outcome, captured the
+  live bend and crossing, rejected water ignition, reset to 20 waiting
+  and displayed seeds 6 and 12 without console errors. The opt-in closer
+  limit retains a floor above the terrain. A pointer-event regression
+  checked close orbit, reset and terrain/deck picking. The 42 focused
+  tests, production build and whitespace check passed. Visual acceptance
+  remains pending.
+
+### Assignment 6 · v21 terrain and tread review
+
+- The opt-in `waterways-tread-v23` uses the exact v21 terrain and water,
+  including the 257-corner displayed surface and original bridges.
+  It retains 20 agents and the closer camera. If v21 supplies a third
+  camp, v23 keeps the first two and leaves the former clearing nonfuel.
+  Original trail links through that ground remain connected.
+- In v22, `compose().shelf(u,v)` adds its ridge height everywhere
+  `smooth((flank-ridgeEdge)/9)` saturates. The ridge stretches along the
+  whole longitudinal axis because its formula has no end taper.
+  The 9-cell rise, 17-cell middle transition, and boundless ridge
+  topology are fixed. Axis, direction, side, shelf width, ridge height,
+  sine phase and small noise are seeded. The v22 generator stays intact.
+- The before-ignition v22 view revealed the logical-cell earth fill
+  beneath the curved tread. Its coverage mask also changed strength
+  abruptly across cell edges. The v23 branch removes the full-route-cell
+  color override and evaluates the joined tread and wear continuously.
+  Curves stay inside existing slope-checked cells with pinned bridge
+  banks and one shared waypoint at every junction. The matched v23
+  0/10/60 s views show that neighboring fuel still burns and cools by
+  logical cell while the nonfuel tread stays visible.
+- Inspected five original CC0 Kenney GLBs. The native dimensions of
+  `rock_smallFlatB`, `rock_smallC`, `rock_smallA`, `rock_largeA`,
+  and `rock_largeC` range from 0.361 to 1.064 along their longest plan
+  axis. Review pebbles use 0.035–0.097 world-unit radii. Medium stones
+  use 0.10–0.175. Cluster seeds follow trail shoulders, water banks and
+  exposed low/high relief. Remaining boulder blockers fit inside their
+  0.5 m cells. Undressed v21 rock footprints become nonfuel clearings
+  and are still subject to the existing Flexible terrain limit.
+- Six consecutive seeds (0–5) retained identical elevation and water
+  versus v21 and all 120 spawn routes. Both planners crossed in seed 1
+  with ignition (30,0); the reference A* hiker reached the opposite bank
+  at 16.50 simulated seconds. The production browser showed hikers on
+  the deck and beyond it and reset to 20 waiting. The matched captures
+  used actual terrain rendering and fixed simulation steps for fire.
+  The 31 focused tests, production build and diff checks passed.
+  The preview remains local for visual acceptance.
+
+### Assignment 6 · Grounded Kenney rocks
+
+- The opt-in `waterways-rocks-v24` starts from the v23 terrain, waterways,
+  trail graph, camps, buildings and fuel layout. The slab pose uses the
+  displayed surface normal and a seeded rotation around it. Larger rocks
+  use underside points from the actual GLB geometry to choose a seat, cap
+  downhill gaps and reject locations that would swallow their silhouette.
+  The projected mesh footprint reserves every intersected cell for a
+  blocker. Decorative pockets add no collision. New blocker footprints
+  stay on nonfuel ground away from trails, decks, buildings and setbacks.
+  Off-trail permissions can change where a boulder footprint changes.
+- Downloaded and inspected six official Kenney packs (Mini Forest, Mini
+  Dungeon, Graveyard Kit, Mini Arena, Fantasy Town Kit and Modular Cave
+  Kit) and inspected the existing Nature Kit archive. Full archives and
+  unused comparison meshes are outside the shipped app. v24 uses nine
+  models. Five are new imports across the first, second, third and fifth
+  packs above. Four reuse Nature Kit copies. The originals, exact
+  filenames and license notices are recorded in
+  `public/rocks/kenney/SOURCE.md`.
+- Candidates for a later origin pass: Mini Forest's
+  `building-structure.glb`, `building-platform.glb` and
+  `building-roof.glb` for a ranger shelter or raised porch. Fantasy Town
+  Kit's `pillar-wood.glb`, `stairs-wide-wood-handrail.glb`,
+  `balcony-wall-fence.glb`, `wall-wood-door.glb`,
+  `wall-wood-window-shutters.glb`, `roof-gable.glb` and
+  `roof-gable-end.glb` are candidates for a cabin or porch kit.
+  This review made no building edits.
+- Browser renders used the same downhill viewpoints in v23 and v24 at
+  seed 1 around (99.8,60.6) and (95.5,54.8). The bank replay shows the
+  Fantasy Town `rock-wide.glb` blocker around (28.5,48.4) beside hikers
+  at 22.50 simulated seconds. The mesh was fitted to a nominal 0.73 m
+  width before rotation and occupies six logical cells.
+- The 22 focused tests, production build and whitespace check passed.
+  Seeds 0–5 each retained all 20 initial spawn routes. The seed 1
+  Path-first bridge replay matched v23's sampled positions and states.
+  The normal v24 simulator accepted the replay ignition and reset to
+  20 waiting with a clean browser error log. Visual acceptance remains
+  pending.
+
+### Assignment 6 · Large rock formations
+
+- User accepted the v24 ground-stone variety on gentle terrain. Large
+  boulder scale and pointy fragments on steep faces remained open.
+  `waterways-outcrops-v25` is an opt-in review on the same v24 terrain,
+  fuel, trails, waterways, camps and buildings. v24 remains replayable.
+- Five of the six large candidates in the contact sheet were absent from
+  v24. The bank-side `rock-wide` at seed 1 (28.47,48.36) had a nominal
+  0.73 m plan width and measured 0.74 × 0.50 × 0.51 m after rotation,
+  with only 0.28 m exposed above the slope. The hiker stands about 0.49 m.
+  The old single-cell width targets and bank retry caps limited scale.
+  The steep-slope fit also accepted a placement based on its highest
+  exposed vertex, which allowed isolated tips.
+- v25 leaves loose stones off continuous steep faces and retains original
+  gentle-ground poses where no new formation overlaps. Outcrops align
+  across suitable slopes with their backs embedded and need a connected
+  exposed face before placement. Boulders use several underside points
+  and retain most of their height above the support. Both use uniform
+  native scale and reserve their projected multi-cell footprint. Sites
+  that intersect permitted trails, entrances, camps, bridge approaches,
+  water or fuel are skipped. Flexible off-trail routes can change where
+  the blocker footprint changes.
+
+| Model | Native width × height × depth (m) | Sheet target plan width (m) | Example v25 world bounds (m) | Example seed and grid position |
+| --- | --- | --- | --- | --- |
+| Mini Forest `rocks-low` | 1.00 × 0.52 × 1.00 | 0.95 | 2.38 × 1.03 × 2.38 | 0 (36.51,33.63) |
+| Mini Forest `rocks-high` | 1.00 × 1.00 × 1.00 | 1.06 | 1.67 × 1.31 × 1.67 | 1 (83.58,47.52) |
+| Mini Forest `rocks-ramp` | 1.00 × 0.50 × 1.00 | 1.05 | 1.86 × 0.76 × 1.66 | 1 (96.45,60.51) |
+| Graveyard `rocks-tall` | 1.03 × 0.59 × 1.02 | 0.80 | 1.44 × 0.83 × 1.45 | 2 (87.41,6.39) |
+| Fantasy Town `rock-large` | 1.67 × 1.16 × 1.55 | 0.86 | 1.40 × 0.97 × 1.29 | 1 (19.40,27.37) |
+| Fantasy Town `rock-wide` | 1.09 × 1.02 × 1.57 | 0.88 | 1.08 × 0.84 × 1.16 | 1 (15.37,38.63) |
+
+- Seeds 0–5 used all six models across the sample. Seed 2 had no qualifying
+  outcrop and retained two large boulders. The seed 1 screenshots use
+  matched downhill cameras for the two reported slopes, a standing Kenney
+  hiker placed beside `rock-large` for scale, and an oblique view of
+  `rocks-high`. The playable preview loaded v25 with 20 waiting agents
+  and no browser errors captured. Human visual review is pending.
+- The 10 focused tests passed. All 120 initial Path-first spawn routes
+  survived across seeds 0–5. Seed 1 at ignition (30,0) matched v24's
+  positions and states through 22.50 simulated seconds with both A* and
+  Dijkstra. The first A* bank-to-bank crossing remained at 16.50 s.
+  The production build and `git diff --check` passed. The build emitted
+  Vite's chunk-size warning.
+
+### Assignment 6 · Modular origins and interior departures
+
+- `waterways-origins-v26` layers five seeded building designs onto v25.
+  It keeps elevation, water, rock placement, existing trail cells and the
+  two round safe camps. Origin footprints and doorway approaches can move
+  to fit gentle sites. A site cannot consume an existing trail, rock,
+  bridge approach or camp reservation. The selected building roster
+  must hold 20 before any occupancy is assigned. The generator tries
+  different feasible rosters or sites and reports a generation failure if
+  all the bounded attempts fail.
+- The visible designs include a trail cabin, a porch lodge, a transverse
+  bunkhouse, a two-floor lodge, and a ranger lodge with a lower staff wing.
+  The imported Fantasy Town Kit shutter panels and timber pillars are CC0.
+  Original shell geometry leaves a 0.45 m wide, 0.72 m high opening beside
+  the 0.49 m hiker. See `public/origins/kenney/SOURCE.md`.
+- All waiting hikers have distinct physical positions inside their
+  assigned building. Each walks from its queue position through the
+  opening at walking speed. A doorway hazard pauses the queue. Body
+  clearance applies while departing and the planner takes over at the
+  trail entrance center. Reset reconstructs the same roster and positions.
+  Two-floor buildings share a ground-floor exit aisle; there is no
+  room-by-room or staircase simulation. Departure time is part of v26
+  evacuation timing. Historical replays remain separate.
+- Consecutive seeds 0–9 had 200 valid initial spawn assignments. Every
+  building had a distinct design on its map and stayed within capacity.
+  Seed 0 had bunkhouse 9 of 8–12, cabin 3 of 3–5, and two-floor lodge
+  8 of 8–12. Seed 2 had woodland lodge 7 of 6–7 and ranger lodge 13 of
+  9–13. The 13 focused tests passed, including seed 0 at (98,0) with A*
+  and seed 2 at (65,0) with Dijkstra. Both saw 20 independent doorway
+  crossings, all 20 evacuated and a deterministic reset. Historical v25
+  bridge and the existing civilian and camp tests also passed.
+- Captured all five silhouettes with in-world labels hidden and recorded
+  a real-time fixed-camera replay at seed 0's two-floor lodge. Reviewed
+  four frames from the recording that show hikers crossing the opening
+  in sequence. The built simulator regenerated from seed 0 to seed 2 and
+  retained 20 waiting agents with no browser errors captured. Production
+  build and diff checks passed. Human visual review is pending.
+
+### Assignment 6 · Two-kit origins, structure fire and embers
+
+- `waterways-origin-fire-v27` preserves v26's deterministic layout,
+  spawn assignments and interior routes, including the 2/2 or 3/2
+  origin/camp combinations and 20 occupants. Mini Forest roofs and
+  plinths distinguish its timber family from Fantasy Town's gable roofs,
+  stone courses, shutter panels and porch pillars. The set includes the
+  Mini Forest bunkhouse and trail cabin plus the Fantasy Town two-floor
+  lodge on seed 0. Seed 2 has the Fantasy Town woodland lodge and Mini
+  Forest ranger lodge and quarters. Source records and original CC0
+  notices are under `public/origins/kenney`.
+- Structures receive and transmit exposure only over eligible shared
+  side/rear wall edges with live vegetation within 0.25 m vertically.
+  The recessed front, bare cells and water do not act as bridges.
+  Fire uses the existing simultaneous exposure step and wind/temperature
+  weights. The building burns for six simulated seconds, then its
+  footprint becomes a blocked residual hazard. It never spreads again
+  from that footprint until reset. Direct terrain ignition still targets
+  vegetation or an intact wooden deck.
+- Loss checks use the physical footprint. The exact front threshold and
+  exterior cells are outside structure danger. Assigned people still
+  departing can cross an intact burning building before collapse.
+  Occupants remaining inside at collapse are retired from the queue
+  and counted lost once. Controlled retreat placed a public hiker just
+  inside the threshold and verified loss for active fire and long-cooled
+  surroundings with a still-hot ruin, in both awareness modes. Normal
+  public routing continues to exclude buildings. Local agents discover
+  the ruin within sensing range and do not forget the permanent hazard.
+- Rendering shares irregular charcoal fragments, ash patches and red
+  and orange embers with a slow glow. Ruins retain broken supports and
+  fallen roof pieces within the original footprint. Ground embers clear
+  after normal cooling. A collapsed bridge remains open, with cinders
+  allowed on exposed dry ground and omitted over water.
+- Natural seed 2 replay `(91,64)` in calm weather at 20 °C with Local
+  / A* / Path-first ignited Origin 1 at 2.00 s and collapsed it at 8.00 s.
+  Hikers who cleared its footprint survived. Two people caught inside
+  were lost and 18 evacuated. The remaining wildland fire can finish
+  after results appear. After all temporary fire and cooling settle,
+  the v27 scenario clock stops while camp presentation continues.
+- Browser daylight inspection included a label-free kit sheet, a
+  fixed-camera sequence at 0, 4 and 46.5 simulated seconds and an
+  oblique gameplay-scale ember view. The production profile loaded
+  seed 2 with 20 waiting and no captured console errors. Human visual
+  review remains pending.
+- All 27 focused tests passed, including v26 queue replays, initial
+  reachability and kit diversity on v27 seeds 0–5, controlled contact,
+  natural collapse and reset, vegetation cooling, and the bridge and
+  weather regressions. Production build and diff checks passed, with
+  Vite's chunk-size warning.
+
+### Assignment 6 · Vegetation burn artwork (Increment 1)
+
+- Local `waterways-vegetation-burn-v28` is a visual profile on the
+  original v27 map and settings. The v27 profile remains available.
+  The saved v27 replay reproduces the reported center piles and cell
+  edges. A reusable ember mesh was repeated per cell, while the ground
+  shader applied a nearest-filtered fire state over the original turf
+  and curved tread. Cooled cells used a solid gray replacement.
+- V28 samples three separate, continuously blended burn-state weights.
+  The curved tread's own coverage masks the scar near routes, and the
+  original fuel tint remains a separate layer. Camp, wet and bridge
+  reservations exclude the blended treatment. Origin ruins retain
+  their v27 artwork and permanent heat.
+- Seeded debris uses the original plant anchor, model identity and
+  position. Grass leaves fine ash and sparse glow, shrubs leave stems
+  and twigs, broadleaf trees retain short forks and limbs, and conifers
+  retain narrower snags with tiered stubs and fine litter. A forest fuel
+  cell without a modeled tree leaves ground litter. On cooling, the
+  same wood and ash pieces change color as the ember glow fades away.
+  Batched instances draw only accumulated remains, and reset removes
+  them. These effects never affect collision or navigation.
+- Fixed seed 2 replay at (91,64), Local / A* / Path-first, calm and 20 °C,
+  matched v27's fire-state transition ticks and sampled hazard masks
+  over 100 simulated seconds. The replay finished at 78.95 s with 18
+  evacuated and two lost in both versions. The focused suite passed 21
+  tests, including brush reopening and persistent bridge gaps. The
+  production build passed with Vite's chunk-size warning.
+- Matched browser views cover fork (86,59) at 0, 25, 40 and 53 s and
+  close-ups of grass (84,65), brush (91,68), broadleaf (93,65) and
+  conifer (92,69). The 1250×640 browser overview at 110 s includes
+  1,722 cooled cells. The fixed-camera render-only check sampled 120
+  frames on the local browser, with a 6.90 ms median and 7.00 ms p95.
+  This is a short responsiveness observation for one view.
+- Production browser smoke picked (93,64), reached burned-hot, then
+  reset to 20 waiting. Regenerating seed 0 and returning to seed 2
+  kept v28 active with no captured console errors.
+- The user accepted v28 vegetation visuals on November 24. Remaining
+  uniform ember spacing is deferred. V28 remains available for replay.
+
+### Assignment 6 · Origin collapse review (Increment 2)
+
+- Local `waterways-origin-collapse-v29` derives from v28. Seeded finish
+  combinations retain each origin's architectural kit and differ within a
+  map. The layout, camps, occupancy and doorway geometry carry over.
+- Interior danger starts 7.5 simulated seconds after ignition. A hiker
+  who already reached the sill is outside the interior cutoff. Any occupant
+  still inside is lost once and removed from the exit queue. Burning and
+  hot ruins remain lethal on entry. The outgoing fire exposure window
+  stays six seconds to preserve surrounding fire behavior.
+- Design-specific collapse durations after ignition are 18 s for the cabin,
+  22 s for the woodland lodge, 24 s for the bunkhouse, 27 s for the loft and
+  29 s for the ranger design. Ruins retain selected parts of the original
+  structure and seed irregular pockets of persistent heat under debris.
+- Automated seed 2 replay at (91,64), Local / A* / Path-first, calm at 20 °C,
+  caught the woodland lodge at 2.00 s, made the interior lethal at 9.50 s
+  and collapsed it at 24.00 s. A late occupant crossed the sill during the
+  additional 1.50 s and survived. The result at 78.95 s was 19 evacuated and
+  one lost, compared with 18 and two in v28 at the same completion time.
+  A second browser comparison shows the seed 0 two-floor lodge, naturally
+  ignited from (13,64) and collapsed at 29.00 s.
+- All 24 focused regressions passed. They cover loss at the cutoff, safe
+  sill and exterior behavior, time-step replay, distinct ruins, persistent
+  heat at completion, reset, and existing origin, vegetation and bridge
+  behavior. Production build passed with the existing chunk-size warning.
+  The production preview loaded v29 seed 2 with 20 waiting and no captured
+  console errors. Browser evidence includes a fixed-camera 3× recording of
+  the lodge through collapse and matched intact and collapsed views of the
+  two ruin designs.
+  Human review of v29 is pending. Panic and route choice are outside this
+  increment.
+
+### Assignment 6 · Hiker responses (Increment 3)
+
+- Local `waterways-hiker-response-v30` keeps the same layout and building,
+  fire and terrain data as v29. The older profile remains available.
+  The production preview loaded v30 seed 0 with 20 waiting hikers and no
+  captured console errors.
+- In the v29 baseline replay, seed 0 at (53,39), Local / A* / Path-first,
+  calm at 20 °C, the advancing fire buffered hiker #2's next step (58,38)
+  at 8.00 s. Hiker #2 centered at (58,37) and, once buffered, used the
+  existing emergency exit toward (58,36). Hiker #4 briefly backed toward
+  the occupied waypoint when Local information changed during an escape.
+  V30 retained #2's composed turn and kept #4 on the legal escape instead
+  of centering again. At 43.65 s, fire near (37,58) blocked hiker #19's
+  next step (36,58), prompting the one-second raised-arm cue.
+- The visual response uses a seed, hiker ID and encounter draw. Nearby
+  burning fuel must account for the block. Local sensing still gates the
+  source. The cue leaves walking and grounded foot placement intact.
+  Reduced motion holds the arm pose for the cue's duration.
+- A* and Dijkstra still choose safe minimum-cost routes. When routes tie,
+  the first differing direction determines the result using a fixed
+  preference per hiker. On the controlled fork, both planners returned
+  either eight-edge route depending on preference. Both took the single
+  legal exit when the other was blocked and reported no route when both
+  were blocked. The displayed generated replay demonstrates fire reactions,
+  with the equal-cost split established by the controlled fixture.
+- All 28 focused tests passed, covering deterministic reset replay,
+  close versus unrelated fire, escape stability, bridge and water barriers,
+  yielding, Flexible navigation, and v29 doorway and loss accounting.
+  Production build passed with Vite's existing chunk-size warning.
+  The browser capture shows both encounters at gameplay scale and normal
+  speed within each shot. Human review of the cue remains pending.
+
+### Assignment 6 · Playtest interface
+
+- The main simulator uses a step-specific action panel, a collapsed
+  Evacuation setup section with optional explanations, and a separate
+  Map & fuel disclosure for inspection and technical details. A* remains
+  the default. Run status replaces setup actions after ignition and shows
+  the locked choices. New scenario uses the current replay profile.
+- The five-step optional tour covers map movement, ignition, weather,
+  outcomes and replay. Pan and Orbit accept ordinary drags. Zoom buttons,
+  wheel, pinch and focused keyboard controls use the same camera bounds.
+  The shared map input recognizes taps for ignition and survivor thoughts.
+  Drag, pinch and canceled input do not trigger either action.
+- The production browser completed the v30 seed 2 replay at (91,64)
+  from entry through results, inspection and reset at 1440×900 and
+  390×844 viewport sizes. Both runs used Local / A* / Path-first and
+  changed weather during the run to 1 km/h east and 21 °C. They
+  reached results at 78.95 s and reset to 20 waiting. Desktop verified
+  Dijkstra selection, left-drag pan and orbit, zoom and water rejection
+  with the details closed. At phone width all five tour highlights stayed
+  visible, outside-map scrolling worked, and the map and current action
+  shared the first screen. No console errors were captured.
+- All 41 focused tests passed, including synthetic touch taps and pinch,
+  prevention of ignition or thoughts after drags, keyboard focus, lifecycle,
+  fixed fixture timing and the original v30 response replay. Production
+  build and diff checks passed with the existing Vite chunk size warning.
+  The phone browser pass used a portrait viewport with mouse input.
+  Physical phone pinch, touch targeting and trackpad feel remain for
+  human validation.
+
+### Assignment 6 · Public playtest
+
+- The public playtest ships the v30 simulator snapshot from
+  `5a99b6f` at `/FireFront/assignment-6/`. Assignment 5 remains at
+  `/FireFront/`. The only change on public main was Pages packaging
+  in `da1a1e2`. Actions run 45505744266 succeeded.
+- The production build uses `npm run build -- --mode playtest --outDir
+  dist/assignment-6` and opens seed 2. The published feedback form sits
+  beside the simulator on desktop and below it at phone width, with an
+  external fallback link. Its frame lives outside the replaceable map
+  session.
+- The live browser loaded the embedded form, started seed 2 at (91,64)
+  with v30 active, and retained a temporary draft across simulation reset
+  and generation of seed 0. Checked the stacked layout at 390 px and
+  reopened the original Assignment 5 entry. No form was submitted.
+- The simulator-only URL at `/FireFront/assignment-6/simulator/` adds a
+  page-level rule that hides the feedback panel and its links. It uses the
+  same pinned v30 assets as the original playtest. Pages run 45534370675
+  succeeded. The live clean page started seed 2 at (91,64), the existing
+  playtest still displayed the form and fallback, and Assignment 5 still
+  opened at `/FireFront/`.
+
+### Assignment 6 · 144 × 144 map review
+
+- Worktree branch `codex/map-expansion-144` starts at local v30 source
+  checkpoint `ff4e4b8beff1babfc0d2bb20a23d3d1e727a5cc1`. The published
+  snapshot `5a99b6fe9f929348f32e99d320532f3bb466370a` was built from
+  `db27e5f6859eb59998668083a51081bbe0a493c4` plus the local source
+  overlay. Rebuilding the checkpoint with the embedded published build
+  metadata reproduced the published HTML, JS and CSS. The original working
+  tree and public URLs were left alone.
+- Local review URL uses `?generator=waterways-expanse-v31&seed=0`.
+  The land spans 72 × 72 world units instead of 52 × 52. Terrain functions
+  run over the full new extent with additional landform operators at the
+  original physical sizes. Fine surface spacing changes from 0.2031 to
+  0.2034 world units, using 355 × 355 corners. Trails span at least 105 cells
+  on both axes. The larger camera frames the full extent and can pan near
+  its edges. Camp footprints, trail and Flexible slope limits, bridge
+  geometry, fire and movement rules remain the same.
+- One sequential seed sweep over 0–7 generated eight maps on each profile
+  with zero failures. A fallback means the final water kind differs from
+  the requested kind, even when both are rivers. Three kinds changed on
+  each profile. Two v30 rivers changed subtype and one became a lake.
+  Three v31 river requests became lakes. V31 seed 1 retained an edge reach
+  with three wooden bridges. Times are single wall-clock observations in
+  seconds and include validation and fallback search.
+
+  | Seed | v30 seconds | v31 seconds | v30 water | v31 water |
+  |---|---:|---:|---|---|
+  | 0 | 2.47 | 5.10 | Cove lake | Cove lake |
+  | 1 | 4.90 | 16.66 | Meandering reach | Edge reach |
+  | 2 | 0.90 | 1.69 | Asymmetric lake | Asymmetric lake |
+  | 3 | 6.77 | 19.58 | Edge reach | Valley lake |
+  | 4 | 0.82 | 1.96 | Asymmetric lake | Asymmetric lake |
+  | 5 | 3.09 | 7.53 | Cove lake | Cove lake |
+  | 6 | 2.55 | 16.41 | Lake inlet | Asymmetric lake |
+  | 7 | 1.07 | 2.63 | Asymmetric lake | Asymmetric lake |
+
+- V31 seed 0, Local / Path-first, calm at 20 °C. Click forest cell
+  (139,138) in the southeast and start. The browser picked that exact
+  cell and showed the adjacent cell (139,137) burning. The measured spread
+  time was 2.00 simulated seconds. The trail from Origin 2 (128,131) is
+  in the added land outside the centered old footprint. Hiker #9 selected
+  its first exterior step there at 1.40 seconds with both planners. The
+  browser reset to twenty waiting, started the Dijkstra replay, and
+  regenerated seed 4 at the larger size without captured console errors.
+  Automated full runs with both planners evacuated all twenty hikers by
+  106.30 simulated seconds. Hiker #9 reached safety by the 99.00 s sample.
+- Matched seed 0 screenshots use the same lighting, oblique direction,
+  and 45° lens. Overviews frame each whole map. Both close-ups use a
+  10-world-unit camera distance at Origin 1. A short browser render-only
+  sample at 960 × 540 measured 6.90/7.00 ms median/p95 on both sizes,
+  at the browser refresh ceiling. In Node 24.21.0, the median wall time
+  to advance twenty simulated seconds was 0.70 s on v30 and 1.72 s on
+  v31. This uses seed 0, A* / Local / Path-first, calm at 20 °C, and the
+  nearest forest ignition to the same normalized southeast position
+  (100,100 on v30, 139,138 on v31). Three post-warm-up samples excluded
+  generation and rendering. The production build and diff checks
+  passed, along with 32 focused regressions covering both planners, water
+  and bridge barriers, Flexible movement, picking, slopes and v30 replay.
+  User review on December 1 reported smooth fire spread and evacuation
+  across multiple seeds on a laptop. Generate sometimes took about 3 to 9
+  seconds. Mobile was untested.
+
+#### V31 Generate delay follow-up
+
+The laptop review above is user-reported. The local expansion checkpoint is
+`1ec9a0d`. Mobile remains untested. The existing 0–7 sweep had a 6.31 s median.
+Seed 0 (5.10 s in that sweep) represents the middle of the sample, and seed 3
+(19.58 s) was the slowest.
+
+Measured in the same local development browser from Generate form submission
+to the first frame of the replacement scene, after interaction handlers were
+installed. Times below are seconds from the matched rerun, with temporary
+instrumentation removed afterward. The route and validation figures are
+subsets of generator time. Waterway selection includes its own validation.
+Scene setup covers the first usable scene, including placeholder rendering
+while optional artwork finishes loading.
+
+| Stage | Seed 0 before | Seed 0 with reuse | Seed 3 before | Seed 3 with reuse |
+|---|---:|---:|---:|---:|
+| Submit to first frame | 5.20 | 4.87 | 20.66 | 19.00 |
+| Generator total | 4.39 | 4.07 | 19.85 | 18.18 |
+| Fine terrain sampling | 2.27 | 2.26 | 8.09 | 8.03 |
+| Slope graph construction | 0.48 | 0.49 | 1.73 | 1.73 |
+| Initial endpoint fitting | 0.37 | 0.07 | 1.77 | 0.26 |
+| Trail network attempts | 0.03 | 0.03 | 1.23 | 1.22 |
+| Settlement and camp placement | 0.17 | 0.17 | 0.21 | 0.18 |
+| Base, settlement and camp validation | 0.13 | 0.12 | 0.13 | 0.13 |
+| Waterway selection | 0.12 | 0.12 | 5.88 | 5.86 |
+| Scene replacement, including scene construction | 0.70 | 0.68 | 0.70 | 0.70 |
+
+The earlier baseline pass landed at 4.06 s and 15.24 s, so wall-clock results
+vary. Seed 0 tried 17 trail networks across 3 terrain candidates. Seed 3
+tried 81 networks across 11 candidates, then rejected river candidates and
+settled on a valley lake. Scene construction was roughly 0.5–0.7 s across
+the observed runs. Most of the wait is synchronous generation.
+
+The small follow-up reuses the fitted endpoints for each terrain candidate
+during the current Generate operation. Network retries still use their own
+seeded path stream and try the same candidates in the same order. Seed 0
+went from 34 endpoint fits to 6, and seed 3 from 162 to 22. Terrain
+sampling and the waterway search remain the largest costs on the slow
+seed. There is no generator version change.
+
+For both seeds, SHA-256 digests of the complete generated maps and of all
+twenty Path-first spawn routes under each planner matched the checkpoint.
+All eight focused map-expansion, terrain-trail and terrain-waterway
+regressions passed, along with the production build and Git diff check.
+The endpoint optimization was committed separately as `ea7963e`.
+
+#### Local v32 terrain review
+
+- `waterways-terrain-v32` adds a seeded `expanded-landforms-v1` composition
+  on the v31 map scale and 355-corner surface. Rolling woodland varies hill
+  count and relief. Basin landscapes use overlapping depressions and
+  unequal shoulders. Ridge-and-shelf landscapes relate an irregular shelf
+  and a broad lowland to one or two ridges. The ridges vary in position,
+  span, height, cross-section, curved spine and crest position, and taper
+  to the surrounding terrain at their ends. Gaea's existing 512²
+  Sandstone Butte height export was inspected as a visual reference for
+  broken shelves and shoulders. No height samples, masks, meshes or Gaea
+  runtime are used in the generator. The authored comparison is unchanged.
+- The waterway search still picks suitable low terrain and validates
+  crossings, facilities and camps. On v32 only, network node pairs may be
+  considered out to 43 cells (21.5 world units) rather than 38. The first
+  development sweep exhausted seed 0 at the shorter cap. The longer
+  candidate links must still pass the existing length, path width,
+  complete-surface 20° slope and connectivity checks. Flexible traversal
+  and simulation rules were untouched.
+- V32 Kenney ledges/ramp pieces require an exposed mineral face with real
+  downhill relief, then reuse the buried-back and exposed connected-face
+  fit. Steeper faces try the low and high formations. Flat or dry cuts
+  cannot receive ramp formations. Boulders, trail protection and camp
+  setbacks still use their existing checks.
+- Browser Generate sweep at the same viewport and camera settings, one
+  submission per seed, ending at the first replacement render. The timed
+  runs used the local development browser. These are single observations;
+  machine load varies and the camera capture instrumentation was removed.
+
+  | Seed | V31 seconds | V32 seconds | V31 final water | V32 final water |
+  |---|---:|---:|---|---|
+  | 0 | 4.06 | 5.09 | Cove lake | Cove lake |
+  | 1 | 11.27 | 7.14 | Edge reach | Valley lake |
+  | 2 | 2.69 | 3.05 | Asymmetric lake | Asymmetric lake |
+  | 3 | 19.29 | 6.16 | Valley lake | Meandering reach |
+  | 4 | 2.93 | 1.87 | Asymmetric lake | Asymmetric lake |
+  | 5 | 10.67 | 7.30 | Cove lake | Cove lake |
+  | 6 | 18.52 | 8.65 | Asymmetric lake | Edge reach |
+  | 7 | 3.70 | 1.91 | Asymmetric lake | Asymmetric lake |
+
+  V31 median/worst was 7.36/19.29 s, versus 5.63/8.65 s for v32.
+  Both installed all eight maps and had zero generation failures.
+  River requests fell back to lakes on v31 seeds 3/5/6, and on v32 seeds
+  1/5. V32 seed 3 changed river subtype. The extent and existing water
+  profiles are unchanged. The same seeds can choose different layouts
+  because their underlying terrain and routing candidates differ.
+- Manual review starts with v32 seed 0. Follow the legal trail from
+  lowland (67,21) around the east side, through (121,29) and (125,51), to the
+  wooded shelf at (103,55). The 140 cardinal steps rise from 1.12 to 3.14
+  world units overall. Seed 4's gentler rolling woodland has about 2.98
+  units of relief compared with seed 0's 6.70. Seed 6 shows an edge river
+  with the shelf/ridge family. These are development-browser observations
+  and measured map data. Human visual review is pending.
+- All 28 focused checks passed, covering v32 seed determinism, the measured
+  shelf route, both planners' all-spawn reachability, mineral outcrop
+  placement, fire and agent reset, v31 replay, Flexible slopes, weather
+  and wooden bridge behavior. The production build and Git diff checks
+  passed. Full v31 map digests for seeds 0 and 3 matched the checkpoint
+  evidence. The browser sweeps reported no console errors. Next task is visual review of the eight-seed sheet and the
+  seed 0 shelf approach.
+
+#### Local v33 summit review
+
+- The existing `Sandstone-trial.terrain` project and Build Swarm report
+  were inspected under `logs/gaea-gui-trial`. The 512 × 512 PNG16
+  `export/Sandstone_Out.png` (0–21,766) exactly matches the decoded
+  samples of the already prepared `public/comparison/gaea-height.u16`.
+  The source is the bundled Gaea Sandstone Butte graph saved as the
+  project's local trial copy. No export rerun or manual Gaea step was
+  necessary. The browser fetches the existing 512 KiB height file once
+  per v33 page load, with no project graph, Layers mask, Gaea runtime,
+  or network terrain collection. The existing educational comparison
+  provenance and restrictions apply.
+- The 512-square height data is interpolated over a 28 × 20 world-unit
+  ellipse near the seeded v32 ridge crest. Subtract the low-height
+  reference (4,028 sample units) and fade the outer 45 percent of the
+  footprint. Keep whichever surface is higher at each point. Only
+  ridge-and-shelf seeds receive the summit. The existing v32 shelf,
+  soil and water searches are reused. High exposed mineral faces use
+  the existing nonfuel classification and outcrop fit. The summit itself
+  needs no trail. All accepted routes still pass the 20° trail check;
+  Flexible remains 40°. UI copy uses agents. Vegetation wind is deferred.
+- Matched browser screenshots label the water surface, a usable shoulder
+  and the summit (or hillside trail and hilltop on seed 4). Elevations
+  use each map's existing local datum. Total relief is the final surface
+  maximum minus the minimum after water carving, including the lake bed.
+  It differs from v32's earlier pre-water relief records.
+
+  | Map | Lake surface | Shoulder or hillside trail | Summit or hilltop | Final relief |
+  |---|---:|---:|---:|---:|
+  | Seed 0 v32 | −0.03 | 3.14 | 6.70 | 7.92 |
+  | Seed 0 v33 | −0.08 | 1.90 | 14.20 | 15.65 |
+  | Seed 4 v32 and v33 | 0.51 | 1.62 | 2.98 | 3.75 |
+
+  A validated seed 0 v33 trail rises from 0.23 at (120,53) to 1.90 at
+  (103,55) over 19 moves. The comparison's summit is near (76,87).
+  Seed 4's heightfield, water and trails match v32.
+- Generate timing used the same browser, measuring from form submission
+  through the first rendered replacement frame. The v33 height file
+  was already loaded. Seed 0 was the earlier representative seed, seed
+  6 was the slowest v32 seed, and seed 3 was the slowest v31 seed in
+  the matched sweep. Each cell below is v32 → v33. Terrain and network
+  retries exclude the successful pass. Water numbers count recorded
+  rejections. Settlement and camp retries were zero on every timed run.
+
+  | Seed | Generate seconds | Terrain retries | Network retries | Water rejections |
+  |---|---:|---:|---:|---:|
+  | 0 | 5.99 → 6.24 | 4 → 4 | 36 → 36 | 1 → 0 |
+  | 6 | 10.18 → 12.23 | 8 → 4 | 65 → 36 | 15 → 92 |
+  | 3 | 7.76 → 7.35 | 0 → 0 | 5 → 5 | 85 → 85 |
+
+  Seed 6 fell back from an edge river to an asymmetric lake. Its larger
+  water search is the clearest retry difference despite fewer terrain
+  and network retries. These are single browser runs per seed and do
+  not isolate the elapsed time of each stage. The other two seeds showed
+  much smaller timing differences. All timed maps generated successfully.
+- Twenty focused automated checks passed, including both planners'
+  initial routes from every spawn, the legal shoulder approach,
+  deterministic sampling, gentle seed parity, Flexible slopes and
+  historical bridge fire and reset. Production build and diff checks
+  passed. Human visual review is pending.
+
+#### Local v34 lakes and meaningful crossings
+
+- The local v33 checkpoint is `da93df8`, which also captures the separate
+  v32 review profile. V33 applies Gaea only when the independent
+  `expanded-landforms-v1:character` draw is at least .62, selecting
+  ridge-and-shelf. V33 seeds 0–31 had 15 eligible seeds and 14 generated
+  maps with summits. Seed 26 exhausted the existing terrain/trail
+  search before water selection. Among the other 31 seeds, 12 intended
+  a lake, 4 accepted a river (3, 16, 17, 28), 14 fell back from a river
+  to a lake, and one (30) was intentionally dry. Seed 16 retained a
+  river feeding a lake. No intentional lake fell back to dry. The
+  standalone v33 lakes covered 53–99 logical wet cells.
+- The original half-lengths (5–8.6 cells) and half-widths (1.7–4.4
+  cells) did not grow with the map. In a v34 trial with enlarged
+  footprints, an unbounded shore-to-bed slope exceeded the existing
+  2.15-unit excavation cap, and water crossing the completed network
+  often hit bends or junctions. V34 caps the bed 0.85 world units below
+  the water surface while preserving the bank grade and excavation
+  limit. It screens wider lakes against facilities and the trail
+  network before detailed carving. On some suitable layouts it anchors
+  a tapered arm to a short straight span on an origin route, reserves
+  the banks and rejects unplanned wet trail contacts. It proves the
+  crossing's route value and records the result from the final graph.
+  This pairs a new shoreline with a reserved existing trail segment
+  rather than regenerating the entire trail network.
+- A separate seeded draw requests ponds (24%), medium lakes (32%) or
+  large lakes (44%) when choosing a standalone lake, including river
+  fallbacks. Medium and large ranges are 13–18 and 23–29 cells in
+  half-length before shoreline variation. Sites can step down in size
+  if the terrain or trail reservation is unsuitable. Existing accepted
+  rivers, inlets and intentional dry layouts keep their generation
+  path. Open water and decks use the existing movement, fire and
+  collapse rules.
+- Matched browser reviews used a fixed oblique camera. Time is one
+  Generate submission per profile per seed through the first rendered
+  frame, with the Gaea source already loaded. Wet cells include the
+  logical footprint beneath decks.
+
+  | Seed | V33 → v34 wet cells | V33 → v34 Generate | Water selection |
+  |---|---:|---:|---|
+  | 13 | 93 → 720 | 2.18 → 2.14 s | Small asymmetric lake → large valley lake |
+  | 18 | 77 → 511 | 2.39 → 2.38 s | Cove → medium broad-armed lake, with a large request stepped down |
+  | 16 | 934 → 934 | 6.09 → 5.90 s | River request accepted as a lake inlet in both |
+
+  None of the three timed maps was a river-to-lake fallback. A separate
+  seed 1 check retained the river-to-lake fallback with a medium lake
+  in v34. Seed 4 retained its small pond and seed 30 remained dry.
+- Manual review starts on seed 13 with ignition (0,132), calm at
+  20 °C, Local and Path-first. The deck runs from (97,105) to (106,105).
+  The browser showed three agents on the deck at once. In fixed-step
+  runs both planners moved the ten Origin 1 agents across, with the
+  first reaching the opposite bank at 17.70 s and the tenth at 35.80 s.
+  Origin 1 at (107,119) has a 173-step intact Path-first route and no
+  route to either camp once the deck is removed. This closure check
+  isolates deck loss from other fire hazards. Origin 2 retains its route.
+- All 20 focused checks passed, including deterministic lakes, both
+  planners and full bank-to-bank movement, the closed-deck route check,
+  water ignition refusal, camp setbacks, 40° Flexible navigation and
+  historical bridge fire and reset. Production build and diff checks
+  passed. The v33 seed 0 map hash matched the checkpoint and the three
+  clean v34 browser links opened without console errors.
+- Pending increments in order are large-rock and cliff-face variety;
+  tributaries, stronger meanders, oxbows and terrain-supported waterfalls
+  or cascades; and continuous vegetation wind. User review accepted the
+  larger lakes and working bridge and requested more shoreline variety.
+  The next waterway pass should count ponds, medium lakes and large lakes
+  on consecutive seeds, separating intentional lakes from river fallbacks.
+  Compare two similarly sized lakes with distinct valley and cove outlines.
+  Keep large bridged lakes occasional and preserve natural shore detours.
+
+#### Local v35 mountain review
+
+- V34 was checkpointed locally at `fc84c3e`, including the larger-lake
+  and working-bridge acceptance and the outstanding shoreline feedback.
+  V35 applies its terrain and rock changes to the ridge-and-shelf family.
+  It varies the bench width, length and position, expands the lower apron
+  and longer approach, and varies the authored summit footprint and
+  orientation. The summit stays interior. The generator checks the
+  bench surface, reserves one legal contour connection in the trail
+  graph and protects that tread during water selection. The summit
+  itself needs no trail.
+- The small-stone placement pass is reused. Mountains favor lower,
+  broken Kenney ledges with warmer, darker tones and varied burial.
+  The tall flat-topped formation is omitted from v35 mountains.
+  Large foot rocks use the existing model-fit and
+  projected footprint checks. Only their fitted footprints displace
+  fuel. Trail, entrance, bridge and camp cells remain protected.
+- The v34 lake sizes, shapes, deck rules and fallback paths are carried
+  forward. Regenerating a mountain can move lakes because its terrain
+  and network have changed. Seed 13 retains the 720 wet cells, deck and
+  origin-to-camp routes. Seed 4 remains gentle.
+- Matched browser overviews mark the lake, contour and summit. In world
+  units, seed 0 changed from −0.08 / 1.90 / 14.20 to
+  −0.08 / 4.40 / 13.94. The reserved route has 28 steps. Seed 2 v35
+  measures −0.08 / 4.18 / 13.93 over a 29-step contour. The seed 2
+  close-up shows low rock ledges and distinct stones near the base.
+- Sequential Node generation wall time, v34 → v35, one run per
+  seed and profile, excluding scene creation:
+
+  | Seed | Seconds | Trail retries |
+  |---|---:|---:|
+  | 0 | 4.29 → 5.17 | 36 → 28 |
+  | 2 | 2.89 → 1.84 | 10 → 4 |
+  | 6 | 10.32 → 7.36 | 36 → 14 |
+  | 7 | 1.60 → 3.57 | 0 → 21 |
+  | 4 | 1.58 → 1.67 | 0 → 0 |
+  | 13 | 1.78 → 1.63 | 0 → 0 |
+
+  All six v35 maps retained initial routes from all twenty spawns. The
+  12 focused tests passed, including both planners on mountain seeds,
+  full v34 seed 13 bridge traversal, v35 parity for seed 13 terrain and
+  crossings, and the 20° and 40° slope checks. Production build and
+  diff checks passed. The clean v35 preview links showed no console
+  errors. Human terrain and rock review is pending.
+- Next waterway review: tabulate pond, medium and large outcomes on
+  consecutive seeds with intentional lakes separate from river
+  fallbacks. Show similarly sized valley and cove shorelines and keep
+  occasional large bridged lakes and natural shore routes. Tributaries,
+  stronger meanders, oxbows, terrain-supported waterfalls or cascades,
+  and continuous vegetation wind remain pending.
+
+#### V36 procedural terrain baseline
+
+- V36 starts with the v31 landform operators and combines seeded hills,
+  asymmetric ridges, tablelands, terraces, flatter regions and basins.
+  Gentle woodland uses lower relief and fewer added forms. Dry cuts
+  follow the local uncut heights, taper at their ends and sometimes
+  branch. The cut is a terrain shape, independent of water placement.
+  Sandstone Butte is considered on 24% of ridge-family seeds when the
+  existing 512 × 512 authored export is available. Its contribution
+  is capped at 10.5 world units. The procedural composition is complete
+  without that optional overlay.
+- The v31 seed 2851 failure reproduced after all 96 attempts. Rejections
+  came from crossing/parallel trail checks (46), inability to construct
+  the node tree (10), node placement/coverage span (34), and missing a
+  quadrant (6). V36 seeds slope-safe coverage in all four quadrants,
+  uses 16–20 nodes instead of 21–25, and tries another bend for tree
+  connections. V36 seed 2851 selects candidate zero with all 20 initial
+  routes for both planners. Existing narrow-trail, surface slope, water,
+  camp and nav rules still apply.
+- V36 reuses the v34 lake and river assembly and the established
+  144 × 144 logical grid at 0.5 world units per cell. Gentle wooded
+  shoulders can contribute a contour connection when the actual
+  surface supports one. V31, v34 and v35 retain their replay identities.
+  The local development preview defaults to v36 and also accepts
+  `?generator=waterways-procedural-v36`.
+- V36 seed 54, ignition (143,62), Local / Path-first, calm at 20 °C,
+  crossed the nine-cell river deck with both A* and Dijkstra. The first
+  tracked agent went from bank (48,29) to bank (38,29) by 61.05 simulated
+  seconds. Reset restored 20 waiting agents.
+- Seed 24 uses the optional Sandstone Butte input and retains a
+  28-step contour from (107,96) to (125,86). The sampled display surface
+  passes the 20° trail checks. The bench is optional on other ridge maps.
+- Consecutive validation used seeds 50–60 and a separate range 420–430.
+  All 22 generated and all 20 spawns routed to safety with both
+  planners on each map. Sequential Node wall times include generation
+  and validation, with the export already decoded and scene setup
+  excluded.
+
+  | Seeds | Successes | Median | Worst |
+  | --- | ---: | ---: | --- |
+  | 50–60 | 11/11 | 6.67 s | 8.20 s (57) |
+  | 420–430 | 11/11 | 7.42 s | 9.72 s (429) |
+
+  The ground-only views use the same oblique camera, world scale,
+  material and lighting, with water and scene props hidden. They show
+  the actual carved surface, so river channels remain visible. The
+  playable views show seeds 54 and 58.
+- All 27 focused tests passed, including the historical v34 seed 13
+  bank-to-bank bridge run with both planners, v31 and v35 replays,
+  the 40° Flexible boundary and the wooden deck fire/reset checks.
+  Production build and diff checks passed. The build emitted a
+  bundle-size warning. The clean local preview opened on seed 54
+  and regenerated seed 2851 through the sidebar without console errors.
+- The user accepted v36 as the procedural terrain baseline. The
+  proposed collection of around 50 distinct Gaea landforms remains a
+  separate offline deliverable with its own asset and provenance review.
+
+#### Local v37 landform relationships review
+
+- Adds optional seeded composition rules over the accepted v36 terrain
+  operators. Ridges can gain a fork, taper into a lower hill, or share a
+  lower crest between taller sections. Plateaus can gain a break in
+  one rim above a partial shelf. A local cut can pass between two hills
+  or lead out through a tableland rim. Each family uses an independent
+  draw. Gentle terrain and maps using an authored summit skip this
+  pass. Existing Gaea selection, waterway, bridge and simulation logic
+  is shared with v36. Changed terrain can lead that same waterway and
+  trail generation logic to fit a different layout.
+- The paired range 50–60 generated 11/11 maps for each version with no
+  failures. The check found routes from all 20 spawns on every map
+  under both planners. Five v37 seeds (51, 54–56, 59) kept their v36
+  sampled terrain and trail cells. Timing was sequential Node
+  generation and validation with the same decoded Gaea data, excluding
+  loading the file, scene setup, and the follow-up planner checks.
+
+  | Profile | Median | Worst |
+  | --- | ---: | ---: |
+  | v36 | 4.76 s | 5.62 s (60) |
+  | v37 | 4.74 s | 6.29 s (58) |
+
+- Seed 2851 selected candidate zero in both profiles. Repeated v37
+  generation reproduced its layout and passed the 20° trail and
+  all-spawn route checks. The accepted v36 seed 54 bank-to-bank
+  crossing and reset were replayed under both A* and Dijkstra.
+- All 15 focused tests passed, including the v37 feature geometry
+  and preservation of a gentle seed and an authored summit. The build
+  and diff checks passed. Vite emitted its bundle-size warning.
+- The 50–60 ground-only pairs were captured with the same oblique
+  camera, material and lighting, with water and props hidden. The
+  playable examples show seed 53's lower interior spur near a broken
+  plateau and seed 58's steeper fork descending from the boundary ridge.
+  The clean v37 preview opened on seed 53 without console errors.
+  The user accepted v37’s procedural terrain variety.
+
+#### Local v38 plateau and boulder review
+
+- The user accepted v37 terrain variety, checkpointed as `2a9a575`.
+  V36 and v37 retain their replay identities.
+- V37 already drew different nominal plateau heights, but overlap,
+  nearby hills and cuts affected the visible cliff rise. On seed 53,
+  measured rises of 2.48 m and 2.17 m were only 0.31 m apart. V38
+  samples the plateau interior and nearby outside ground separately.
+  It tries seeded low, moderate or taller relief for close repeats,
+  checks the new separation on the composite surface and scales
+  associated shelves with their own plateau. Existing cuts remain
+  in place. Gentle maps and authored summits skip the adjustment.
+- Seed 656 reproduced the repeated pale blocks. Five of six cliff
+  outcrops used Kenney Mini Forest `rocks-high` (`forest-high`), four
+  along the same broad slope. V37 preferred that upright mesh above
+  grade 0.66 and did not apply the wooded-shelf model cap on this map.
+  The five blocks were 1.37–1.81 m tall. V38 seats flatter layers in
+  exposed faces and uses broad, fractured and fallen forms at suitable
+  bases and open sites. Per-model counts and spacing limit visible
+  repetition. Existing pebbles and small scatter remain, except where a
+  new large footprint occupies the same ground.
+- The four runtime meshes are adaptations of MistyStormRain's CC0
+  Low Poly Rock Sampler. The asset comparison notes record exact
+  filenames, original links, modifications and bytes. New geometry
+  is instanced locally, and its component footprints are checked
+  against routes, water, camps, doors and bridge approaches.
+- In the seed 656 rocks-only comparison, where one v38 relief change
+  was disabled for review, the fine surface, trail cells, water cells
+  and bridge data match v37. The full v38 profile lowered one measured
+  rise from 2.19 m to 1.83 m there. Untuned seed 9021 placed all four
+  new forms. The v38 examples 656, 9021, 53 and 2851 all had legal
+  initial paths to safety for all 20 agents under both planners.
+- All 22 focused tests, the production build and diff checks passed.
+  The 20° trail and 40° Flexible limits, deterministic seed 2851
+  generation on the first candidate, and the v36 seed 54 bridge
+  crossing and reset under both planners passed. The build reported
+  its bundle-size warning. The clean preview opened on 656 and
+  regenerated 9021 from the sidebar with no console errors. The
+  matched 656 captures, labeled seed 53 plateaus and untuned 9021
+  view are available for human review.
+- Next is the roughly 50-form offline Gaea collection, reviewed in
+  batches. Then investigate the reported river concentration in
+  columns 2–3 or 8–9 of a ten-column mental grid. Compare proposed
+  versus accepted locations and consult real interior and diagonal
+  rivers, meanders, tributaries, oxbows and terrain-supported
+  waterfalls or cascades. Retain varied lake sizes and shorelines.
+  Continuous vegetation wind remains on the roadmap.
+
+#### V38 large-rock arrangement review
+
+- On seed 656, the first V38 review's broad boulder exposed 0.53 m
+  above local ground and the layered slabs exposed 0.24–0.36 m. The
+  standard evacuation agent is about 0.49 m tall. The refined seed
+  exposes 1.16–1.68 m on its three solo boulders and includes a
+  three-piece ledge built from differently shaped, overlapping rocks.
+- Placement uses the displayed surface to check exposure and maps the
+  exposed rock components to logical blocking cells. Full placement
+  checks keep formations clear of trails, doors, camps and bridges.
+  Small stones remain where they do not intersect the new formations.
+- The label-free seed 656 comparison uses the same terrain, camera and
+  gameplay zoom. Its close-up uses a standard agent posed for scale.
+  Untuned seed 9417 generated solo boulders, a two-piece ledge and a
+  fallen-rock group. Scenes captured without console errors. Visual
+  acceptance remains pending.
+- All 20 spawns had initial routes under both planners on seeds 656,
+  9417, 9021 and 2851. Fifteen focused placement, replay and Flexible
+  navigation tests passed. The production build passed with the Vite
+  bundle-size warning. The diff check passed.
+
+- The user accepted V38 boulder scale. Counts, model types and
+  placement across seeds have not been manually reviewed.
+- Generator diagnostics on seeds 50–60 counted each formation once.
+  In seed order, the counts (solo / ledge / fallen) were 3/1/0,
+  0/1/0, 3/2/0, 1/3/2, 1/0/0, 2/2/0, 0/1/1, 1/1/2, 1/2/2,
+  1/1/1 and 2/1/1. Totals were 15 solos, 15 ledges and 9 fallen
+  groups. All 11 seeds generated and all 20 spawns had initial
+  routes under both planners on each map.
+- Ledges occupy exposed mineral slopes. Fallen groups sit on gentler
+  ground below higher terrain. Solos favor hill feet and also take
+  suitable open sites. Seeds 52 and 57 show local concentrations.
+  The closest separate formation anchors were 7.1 m apart. Solos
+  reuse the weathered mesh and fallen groups share the fractured
+  boulder and fragment pair. Ledges used four combinations. No
+  generator tuning was made for this diagnostic sample.
+
+#### V39 first playable Gaea batch
+
+- V39 uses five distinct Gaea Community height exports on v38's
+  procedural ground. The existing Sandstone Butte and v38 replay
+  retain their identities. The [catalog](gaea-v39-catalog.md)
+  records provenance, preview seeds, asset sizes and restrictions.
+- The sequential Node generation sample used seeds 50–60 on both
+  profiles, timed from the generator call to the returned map with
+  asset reads excluded. Both profiles generated 11/11. V38 median
+  and worst were 6.28 s and 7.48 s (58). V39 median and worst were
+  5.11 s and 7.10 s (60). Four v39 maps had no Gaea feature. All
+  20 spawns had routes under both planners on every sampled map.
+- Seven v39 tests passed, exercising asset loading, deterministic
+  2851 regeneration, each playable feature, 20° trail checks,
+  initial routes in both navigation modes, and feature blending
+  outside the footprint before water runs. The 11 historical
+  procedural and Flexible checks passed, including seed 54's v36
+  bridge replay with both planners and the 40° boundary. Two
+  generation-form checks passed. The production build and diff
+  check passed with the existing Vite bundle-size warning.
+- Local browser checks opened the six playable examples with no
+  console errors, generated seeds 51 and 53 from the sidebar, and
+  reset seed 53. Seed 50 and seed 53 have matched before/after
+  captures. The user liked the added variety and noted that some placements felt a little random. V39 is a local replay checkpoint.
+
+#### V40 original Gaea batch
+
+- V39 was checkpointed at 138b1d9 after the user said the added
+  variety was good and some placements felt a little random. Its
+  example-derived exports remain local-review-only.
+- Five original editable Gaea graphs were authored and built on this
+  PC. Each combines two independent contour inputs before the native
+  erosion finish. The [V40 catalog](gaea-v40-catalog.md) records the
+  projects, original exports, build logs and runtime file sizes.
+  Ten forms now play locally across V39 and V40. Five original
+  V40 exports qualify for attributed, non-commercial FireFront use.
+  Sandstone Butte remains separately tracked.
+- Terrain suitability is assessed before the first height-file request.
+  The mesa approach seeks gentle ground, the ravine uses the surveyed
+  outlet height, and unsuitable sites stay procedural. Seeds 15,
+  31, 25, 2 and 0 naturally produced the five new forms. Seed 4
+  rejected its candidate and reproduced the v38 ground and layout.
+- All 25 focused tests passed, including initial routes for all 20
+  agents with A* and Dijkstra in both navigation modes, 20° trails,
+  the 40° Flexible boundary, deterministic seed 2851, historical
+  v36 seed 54 bridge crossing, and V39 variants. Nine V40 diagnostic
+  maps generated and all spawns had Path-first routes under both
+  planners. The build passed with the existing Vite size warning.
+  The diff check passed.
+- Matched normal-zoom playable captures show the mesa on seed 31
+  and the ravine outlet on seed 25. Both pairs retain the same
+  underlying terrain attempt and camera. The clean local link
+  opened, and seed switching from 31 to 4 and back passed with no
+  console errors. The user accepted the V40 terrain direction. V40 is retained as a local replay checkpoint.
+  Waterways and vegetation wind remain queued after terrain.
+
+#### V41 elevation-aware evacuation review
+
+- V40 is checkpointed locally at 133646d after human acceptance.
+  The user visually accepted V41 elevation routes. The camp-entry
+  follow-up was checked separately in the simulator engine.
+- Audit of consecutive seeds 0–11 started before changing generation.
+  V40 already supported a real uphill evacuation on seed 9, Origin 2
+  to Safe 2, from 1.06 m to 3.63 m. Across the batch, 29 of 31
+  nearest-camp routes ended within 0.5 m of their origin's door.
+  There were 18 rejected trail layouts, 16 due to crossing or
+  close-parallel constraints and two due to nearby-tree connectivity.
+  Seed 5 redrew the terrain once, from 4.27 m to 2.04 m of total
+  relief. The batch pointed primarily to endpoint placement.
+- V41 ranks suitable settlement sites for a descent, climb or pass
+  while preserving the existing terrain and fallback. An optional
+  connection may gain or lose elevation through existing shoulders,
+  saddles or ramps. It has explicit trail edges and a 40-degree
+  directional limit on the displayed triangles. Ordinary trail
+  construction keeps its 20-degree limit. A* and Dijkstra both use
+  the same legality checks; travel at bends and traffic detours are
+  checked on the actual piecewise-triangular surface.
+- Matched generator timings on seeds 0–11 exclude I/O and scene setup.
+  Both versions had zero failures, 18 rejected trail layouts, and
+  one terrain redraw. V40 median/worst were 2.54/7.46 s and V41
+  3.21/8.17 s. Cumulative climb ranged 0.08–5.61 m in V40 and
+  0.12–5.61 m in V41. Cumulative descent ranged 0.08–5.55 m in V40
+  and 0.00–5.55 m in V41. Near-level origin-to-camp routes fell from
+  29 to 26 of 31; net descents of at least 1 m rose from one to two,
+  with one net climb of that size in each profile. Seven V41 maps
+  selected an elevation-aware placement. The batch installed no
+  optional mountain links. Separate examples include 23, 25, 37
+  and 2851. Seeds 1, 4 and 5 show ordinary maps.
+- The engine recorded actual movement with Global awareness, A*,
+  Path-first, calm wind and 20 °C. Seed 8 ignition (143,143) sent
+  agent 0 from Origin 1 to Safe 2 in 86.85 s. Heights were 2.00 m
+  at departure, 2.01 m highest, 0.00 m lowest and 0.01 m at
+  arrival. Steepest travel was 19.24 degrees. All 20 arrived.
+  Seed 37 ignition (67,58) sent agent 0 from Origin 1 through the
+  pass near (89,28) to Safe 1 in 121.10 s. Heights were 2.40 m
+  at departure, 3.99 m highest, 2.39 m lowest and 2.51 m at arrival.
+  Steepest travel was 30.22 degrees. At the 240 s observation
+  cutoff, 16 had arrived and four were still evacuating.
+- The focused four-file run passed 23 checks, including all 20 initial
+  routes with both planners and navigation modes across seeds 0–11,
+  deterministic generation of seed 2851, and the V36 seed 54 bridge
+  replay. The final movement guard passed five targeted checks,
+  including moving agents on a V41 mountain link, the exact
+  40-degree limit and the old bridge crossing with both planners.
+- Further Gaea exports, waterway changes and vegetation wind remain queued.
+
+- The production build passed with the existing Vite chunk-size
+  warning. The diff check passed, and the clean seed 8 review URL
+  loaded in the browser without console errors. Route overlays in
+  review images plot engine recordings over browser captures.
+- Follow-up replay retained seed 37, ignition (67,58), Global, A*,
+  Path-first, calm and 20 °C. Agents 16–19 stayed put from 240 s
+  through 900 s with paths to both camps and no hazard at their
+  approach cells. Two already-evacuated agents, IDs 7 and 8, still
+  occupied the Safe 1 arrival cell (122,58) without settling farther
+  inside. Their collision footprints blocked the entrance queue.
+  Removing only those two footprints in a diagnostic replay at 240 s
+  let the four remaining agents reach Safe 1 at 240.30, 248.80,
+  253.60 and 247.00 s, respectively. No simulation behavior was
+  changed during that diagnostic run.
+- V41 now releases evacuation-traffic occupancy on arrival at either
+  camp, clears any active pass or turn, and moves the visible model off
+  the shared entry area to an open interior position before normal
+  camp settling. Approaching agents still collide and queue. Earlier
+  review profiles keep their original behavior for replay.
+- Seed 37 ran from time zero with the original settings and both planners.
+  Each finished at 205.35 simulated seconds with 20 evacuated and zero
+  waiting, evacuating, trapped or lost. Regression coverage checks
+  repeated arrivals at both camps, exactly-once counting, immediate
+  visibility and inspection, reset to 20 waiting agents, and a fresh
+  arrival after reset. Seed 8 still descends to Safe 2 and evacuates
+  all 20.
+- Follow-up verification passed 11 focused tests, including the V36
+  seed 54 bridge replay with both planners, the historical seed 42
+  camp and survivor checks, and the exact directional slope limit.
+  The production build passed with the existing chunk-size warning.
+  Git diff validation passed. Camp entry was verified in engine
+  replays, with human visual acceptance recorded for the elevated
+  routes.
+
+
+#### V42 original Gaea landforms
+
+- Started from the clean V41 checkpoint ebc4656. V42 is a separate
+  uncommitted local review at waterways-gaea-v42. The terrain generator
+  continues to use the V41 procedural base and the same routing and
+  camp-arrival rules. No waterway or wind changes.
+- Compared all ten previous exports. Built five original 512 x 512
+  PNG16 exports with the installed Gaea 2.3.1.0 Community Build Swarm.
+  Each has independent editable contour inputs and an editable native
+  erosion graph. The [catalog](gaea-v42-catalog.md) documents the
+  comparisons, build receipts, hashes, sizes, and use terms.
+- The fixed consecutive sample was seeds 0–31 for both profiles.
+  Each generated all 32 seeds. V41 had 19 procedural landscapes,
+  nine V40 batch placements, and four historical Sandstone Butte
+  placements. Before the selector audit, V42 had 17 procedural
+  landscapes, five asymmetric
+  uplands, two notched crests, four terraced side shelves, one exit-ramp
+  basin, and three branching spurs. No requested asset in the batch
+  was dropped on the final accepted terrain. V42 route checks passed
+  for all 20 agents on all 32 maps under both planners and modes.
+- Paired elapsed time includes site selection, local asset reads and
+  generation. Browser rendering and extra route audits are excluded.
+  Call order alternated by seed. Median/worst were 3.06/8.62 s on
+  V41 and 4.20/9.48 s on V42. The sum of topology attempt indices
+  rose from 58 to 80, and terrain redraw indices rose from 3 to 5.
+  V42 seed 23 was the slowest at 9.48 s, with 17 topology retries and
+  two terrain redraws in its accepted generation. Batch records are
+  in logs/v42-gaea/batch.json.
+- Browser captures use a common 41 m camera distance with map labels
+  hidden. Natural examples are seeds 0, 8, 2, 30 and 11, in catalog
+  order. Seed 4 provides a quiet all-procedural example. On seed 11,
+  ignite (40,64) with Global, A*, Path-first, calm and 20 °C. Agent 0
+  walks from Origin 1 to Safe 2, passing over 33.2 m of terrain
+  displaced by more than 0.45 m by the spur export. Its route rises
+  from 4.10 m to 6.26 m, then falls to 1.80 m just before camp
+  arrival at 115.15 s. The run completes at 133.25 s with 20
+  evacuated and zero waiting, evacuating, trapped or lost. These
+  are engine measurements. The map trace plots that walk over a
+  browser capture.
+- Including Sandstone Butte once, the catalog has 16 distinct locally
+  playable exports. Track Sandstone Butte's bundled provenance and
+  the five example-derived V39 exports as local-review-only.
+  The ten V40 and V42 originals retain the recorded terms for
+  attributed non-commercial use. Roughly 34 forms remain toward 50.
+- Eight focused tests passed. They cover deterministic seed 2851,
+  the existing 20/40-degree slope rules, seed 11's spur crossing,
+  V41 seed 37 finishing in 205.35 s with each planner, and the V36
+  seed 54 bridge crossing. The production build and diff check
+  passed. The clean browser preview regenerated seed 4 and then 11
+  without console errors. Waterway and vegetation wind improvements
+  remain queued.
+
+
+- V42 selector audit found that the initial revision could only nominate
+  the five new exports. The reported 17 procedural-only maps were eight
+  nomination skips and nine site-selection misses. The corrected local
+  selector keeps the existing successful new placements and can also
+  try up to three seeded older candidates, all with their existing site
+  checks. Seed 11 retains the branching spur. Sandstone Butte gets no
+  priority and keeps its existing ridge eligibility.
+- Reran all 32 maps with the corrected selector. Procedural-only
+  maps went from 17 to 14, and generation failures from
+  0 to 0. The selection-only scan of seeds 0–1023 found
+  every catalog form, with 311 no-export outcomes. The
+  [catalog audit](gaea-v42-catalog.md#active-v42-selector-audit)
+  separates fit selection from completed generation. All 16 have a
+  completed witness, including Sandstone Butte on seed 119. Seeds 10,
+  24 and 28 were the only maps to change form in the 0–31 comparison.
+- The selector follow-up passed eight focused checks and the production
+  build and diff checks. Seed 11 retained the climb and descent into
+  Safe 2 and completed with 20 evacuated at 133.25 simulated seconds.
+  V41 seed 37 and the historical V36 seed 54 bridge replay also passed.
+
+#### V43 natural hillside tread
+
+- Checkpointed corrected V42 locally at fd2ca49. Captured seed 11
+  uphill of Origin 1 before implementation at a fixed gameplay camera.
+- The generated cardinal mountain link runs along column 87 and
+  turns 90 degrees at (87,53), travels three cells across the slope,
+  then turns again. The dirt shader and the first hiker followed
+  those same cell centers. The kink originated in the tread layout.
+- V43 computes new interior waypoints on hillside chains only when
+  they reduce turning and the actual surface remains within the
+  appropriate grade limit. The bend at (87,53) now turns 69.8
+  degrees, with the remaining change distributed along the approach.
+  V43 retains the original trail cells, route choices, terrain,
+  camps, bridge cells and Gaea selection. It rounds a legal corridor
+  without opening off-trail shortcuts. Both navigation modes use
+  the shared tread where it exists. Collision steering through a
+  refined bend must remain in the two permitted cells and pass the
+  displayed-surface grade check.
+- In the paired consecutive 0–11 sample, three maps got adjustments
+  (seeds 2, 8 and 11). All 12 matched V42's terrain, logical cells
+  and waterways and kept all 20 initial routes under both planners
+  and navigation modes. Local generation-only median/worst times
+  were 5.61/9.72 s in V42 and 6.00/11.16 s in V43. The measurements
+  exclude loading the shared height asset and browser rendering.
+  Example 2 has an adjusted hillside approach near (81,120).
+  Seed 4 retains its direct stretch near (55,110).
+- Seed 11 uses ignition (40,64), Global, A*, Path-first, calm and
+  20 C. V42's lead hiker reaches Safe 2 at 115.15 s and all 20 finish
+  at 133.25 s. In V43 the lead hiker reaches Safe 2 at 111.70 s,
+  and all 20 finish at 129.80 s, with zero trapped or lost. The
+  steepest travel segment logged for that hiker on the mountain
+  link was 38.27 degrees. The browser replay captures actual engine
+  states at 23, 25, 27, 29 and 31 simulated seconds. A cyan marker
+  identifies the hiker in the frame sequence. The capture tooling
+  is absent from the playable preview.
+- Six focused tests passed, including the V42 seed 11 replay, V41 seed
+  37, V36 seed 54 bridge crossing, slope boundary, deterministic V43
+  regeneration and V43's completed walk. The production build passed
+  with the existing Vite chunk-size warning. The diff check passed.
+  The clean V43 preview opened without console errors. Human visual
+  review is pending. Waterways, Gaea additions and wind remain separate.
+
+##### V43 matched walking review
+
+- Captured the lead hiker on seed 11 above Origin 1 at the same
+  terrain camera, 15 m from its target. Used the original Global,
+  A*, Path-first replay with ignition (40,64) and matched clips by
+  the hiker's entry onto the approach. The GIF frames are actual
+  browser renders every 0.20 simulated seconds.
+- V42 pivoted at the cell center. The first V43 pass rounded the
+  approach but retained a visible pivot at its interior waypoint.
+  Within the two corners near (87,53) and (84,53), the largest
+  changes between 0.05-second movement headings were 55.3 degrees
+  in V42 and 49.7 degrees in initial V43.
+- Revised V43 derives a common tangent from the incoming and outgoing
+  trail at each adjusted waypoint. It stores short cubic samples
+  along adjoining edges in the same legal cells. Both dirt coverage
+  and travel follow that same sequence. An edge keeps its earlier
+  alignment if intermediate segments fail the actual terrain grade
+  check or cross the shared cell boundary more than once. The lead
+  hiker's largest heading change in the measured bend is now 12.0
+  degrees and its steepest measured mountain segment is 38.25 degrees.
+  The revised run evacuated all 20 at 130.10 simulated seconds.
+- The local comparison artifacts are v43-bend-comparison.gif and
+  v43-bend-initial-comparison.gif beside the worktree. Temporary
+  capture controls are absent from the playable build.
+
+- V43 local checkpoint smooths the agent's turn. The broader trail
+  shape still needs work, particularly the alternating bends above
+  Origin 1 on seed 11. Five focused replay and movement checks passed,
+  along with the production build and diff check. The current review
+  does not establish acceptance of the whole trail.
+
+#### V44 natural trail layout, shore finish and loss cue
+
+- V43 remains replayable at 42ae070. The revised V43 turn is smoother;
+  its broader trail alignment remained open. V44 keeps the same terrain
+  and Gaea selector. It fits connected multi-cell curves before installing
+  an optional mountain trail. Each replacement span has to reduce bends,
+  stay near the terrain-selected alignment, avoid reserved cells, and
+  satisfy clearance and grade checks. Rejected spans keep the earlier
+  alignment. Established forks, roads, entrances and decks stay in place.
+- Seed 11 above Origin 1, the V43 lateral corrections near (87,53) and
+  (84,53) give way to a broad diagonal sweep. Browser captures use the
+  same camera with labels hidden. An additional image overlays recorded
+  lead-agent positions on the tread and shows seed 8 near (116,84).
+  Seed 11 had 70 adjusted tread waypoints. With (40,64), Global / A* /
+  Path-first, calm and 20 C, a matched fixed-tick run evacuated all 20
+  at 130.40 s in V43 and 126.80 s in V44. The historical V43 test's
+  original config still finishes at 130.10 s. Seed 11 generation in the
+  matched run took 6.15 and 6.50 seconds respectively. Seeds 0, 2, 8,
+  11, 13 and 37 all passed initial routes under both planners and modes.
+- The exact screenshot seed was unavailable. Seed 13, ignition
+  (90,107), Global / A* / Path-first, calm and 20 C reproduced the angular
+  boundary between burn coloration and protected lake shore. The intact
+  water edge was already curved. The nearest-filtered protection mask
+  clipped otherwise continuous scorch coverage along whole cell edges.
+  V44 feathers the visual phase coverage before that mask and uses
+  continuous vegetation scorch without the legacy solid state override.
+  Water, camp, tread and deck protections stay in place. Captures show
+  the same shore before ignition, at 24 s with hot and active shoreline
+  cells, and at 148 s after that patch cooled. The visible improvement is
+  subtle at overview scale.
+- The existing loss marker was a persistent bone pile. V44 adds one
+  independent 1.75-second rising fade from the actual loss position.
+  Its clock starts at the Lost transition, so advancing past a loss
+  cannot create a belated cue. When motion is reduced it stays in place.
+  A burning origin can still have a roof at the cutoff, so cues for
+  structure losses render in front of that roof. Seed 13, same settings
+  as above, records seven interior losses at 63.85 s. A separate
+  controlled direct-fire loss on a deck verifies a single cue and
+  persistent bones. Reset removes both.
+- Local evidence files beside this worktree are v44-trail.jpg,
+  v44-agent-trace.jpg, v44-shore.jpg and v44-loss.jpg. The screenshots
+  use simulator rendering and fixed simulation steps. Temporary
+  camera and capture controls are absent from the playable V44 page.
+  Browser verification opened the 144 × 144 V44 preview without
+  console errors. Human review of these changes remains pending.
+  Gaea terrain-fit selection remains the next terrain task.
+  Nine focused tests passed. The V42 seed 11 replay, revised V43
+  seed 11 replay, V41 seed 37 camp arrival and V36 seed 54 bridge
+  crossing passed. Seed 13 matched V43 cell fire states and outcome
+  counts at 24 s and 148 s. The production build passed with Vite's
+  existing chunk-size warning. Git diff --check passed.
+
+##### V44 revision for the Safe 2 approach and departing soul
+
+- Reconstructed the seed 11 review camera from the visible camp props.
+  The lower mark projects near (77.6,111.8) in grid coordinates, and
+  Safe 2's actual entrance is at (55.5,110.5). The pencilled alignment
+  is gentle, with a conservative 4.99-degree maximum across its full
+  width. The strip overlaps the blocking town-wide rock in (73,118).
+  A direct last segment from the upper pencil dot to the entrance also
+  clips camp fixtures in (55,111) and (55,112). The annotated view marks
+  those three cells.
+- Ordinary trail fitting now works on entire unbranched spans after
+  camps, crossings and formations are in place. It scores direct and
+  progressively smoothed alignments, reinstalls the best legal corridor
+  on the same heightfield, and restores seeded ground cover where tread
+  is retired. It tests the 0.645 m worst-case rendered width against the
+  intersected terrain cells, including their fine triangle slopes, and
+  rejects terrain or obstruction conflicts and unwanted extra joins.
+  Existing crossings, camp connections, origins and rocks stay in place.
+  The route bends around the existing rock and returns to the existing
+  gate approach. The accepted physical waypoints drive dirt and walking.
+- Matched seed 11 screenshots show original and revised V44 before
+  ignition, with a separate red pencil trace and cyan walking trace.
+  The replay uses (40,64), Global, A*, Path-first, calm and 20 C.
+  All 20 evacuated in 120.15 s on the revised layout, compared with
+  126.80 s before revising the ordinary approach. Seed 8 also shows
+  revised ordinary trail shaping. Exact original camera settings were
+  unavailable, so the captures use the reconstructed orientation.
+- Compared Robin Lamb's Low Poly Ghost and TMPxyz's Low poly ghost at
+  equal model scale in the daylight simulator scene. The latter's
+  upper body and curled tail read more distinctly in that prototype.
+  It used a 23,566-byte payload with 292 triangles and the original
+  Ghost_D texture. Both models are now review inputs outside the
+  browser build.
+  Source and CC0 1.0 publication record are in docs/departing-soul-asset.md.
+- The imported figure rises 2.65 world units over 4.5 simulated seconds
+  with a fade late in the ascent. Reduced motion uses the same timed
+  fade without rising. The recording uses seed 13 and ignition
+  (90,107), Global, A*, Path-first, calm, 20 C. The building losses
+  begin at 63.85 s. The collapsed-building still is a controlled
+  visibility check. Bones, pause/reset and loss accounting retain their
+  existing behavior. The shoreline treatment and V43 replay remain
+  available. The Gaea selector is still queued.
+
+Seven focused tests, the production build, and diff checks passed for
+the revision. The historical V43 seed 11 completed at 130.10 s, and the
+V36 seed 54 bridge replay passed with both planners. The revised browser
+preview reported no console errors. The live WebM advances the seed 13
+simulation from 63.65 s to 69.20 s at normal playback. Temporary
+capture tooling is outside the playable build.
+
+##### V44 acceptance and checkpoint
+
+- The user liked the improved trail shape on the seeds they tried.
+  The V44 generator calls ordinary realignment for every seed in
+  the playable profile. The off switch is for matched diagnostics.
+  No seed-number branch was found in ordinary or mountain alignment.
+- Camp approach trails are eligible as ordinary spans outside the
+  fixed connection cells and camp interior. Gates, building entrances,
+  junctions, decks, banks and their immediate axial approaches stay
+  fixed. Ordinary fitting prefers lower bend cost when it can retain
+  a clear, connected 20-degree corridor across the full tread width.
+  Existing straight stretches and necessary terrain-driven turns can
+  stay in place.
+- Designated mountain shortcuts are optional. Where the elevated route
+  search finds a viable shortcut, its separate fitter attempts broader
+  sweeps with a 40-degree direction-of-travel limit. It keeps the
+  terrain-selected line if a replacement fails. Ordinary realignment
+  leaves mountain links and their joins fixed.
+- The user reported that TMPxyz's ghost looked sinister and appeared
+  horizontal near the ground in gameplay. The cause is unconfirmed.
+  The ghost is deferred, with its mesh, texture and rendering code out
+  of the build. Persistent bones, one-time loss counting and reset
+  remain. A future cue should be gentle and upright, visibly separate
+  from the ground, and rise over 4–5 seconds at normal gameplay zoom.
+- The shore treatment stays in V44. The next increment is terrain-fit
+  selection across all 16 Gaea forms.
+- Seed checks covered 8, 11, 13 and 2851. The ordinary pass adjusted
+  436, 390, 510 and 467 interior waypoints respectively, including
+  approaches near both camps on each map. The separate mountain pass
+  adjusted 43 on seed 8 and 70 on seed 11. Seeds 13 and 2851 had no
+  mountain link. All four kept their camp connections and terrain.
+  Seed 13 also kept its deck, banks and immediate approach waypoints.
+- Eight focused tests and the production build passed. The direct-fire
+  loss fixture kept one marker and one loss through repeated sync and
+  deck collapse, then cleared both on reset. The lodge, historical V43
+  seed 11, V41 seed 37 and V36 seed 54 replays passed. The build has the
+  existing Vite size warning. The source and build scan found no ghost
+  runtime references. Git diff checks passed.
+
+#### V45 terrain-fit selection across the Gaea catalog
+
+- V44 remains replayable at 72c1c3c. V45 builds the same procedural
+  landform plan before selection and samples a 37 × 37 descriptor of
+  that field for the 72-unit map. This separate descriptor never
+  supplies rendered height, trail grades, or evacuation hazards.
+- Up to 16 forms qualified on the same terrain within the sweep.
+  Every eligible map compares all 16 exports. The
+  comparison scores desired terrain relationships on a common 0–1
+  scale and rejects insufficient fits. Within 0.035 of the strongest
+  fit, stable seeded form and site identifiers choose among the close
+  alternatives. Each form competes using its best site score before
+  the site tie-break, so more qualifying sites do not give an asset
+  more chances in the form choice.
+- A shared 80% nomination draw precedes exclusions for deliberately
+  gentle terrain. Seeds without a nomination or a qualifying site
+  make no height request. A qualified seed requests the winning
+  export only. If full-map validation advances to a new procedural
+  terrain candidate, it never carries a site from the earlier terrain
+  into it. Such a fallback can have read one file before validation
+  rejected its terrain candidate.
+- Sandstone Butte appears once in the catalog and competes using
+  shoulder and foothill evidence. V45 places its height data with an
+  additive, tapered blend about the fitted site with a 7.2-unit
+  height multiplier on the normalized export. V44 keeps its own
+  summit behavior. The other exports keep their existing height
+  transforms and tapering. The source and publication records did
+  not change.
+- The 0–1023 recorded V44 selector nominated 887 seeds, 713 were
+  eligible after the gentle screen and 713 selected a site. V45
+  nominated 813, with 650 eligible and 650 site-qualified. The 374
+  procedural selections comprised 211 nomination skips and 163
+  gentle maps. No eligible seed missed the site threshold in that
+  sweep. A controlled unsuitable terrain check exercises the no-site
+  fallback. Reversing and shuffling all 16 entries on every eligible
+  seed left the winning placement and orientation unchanged.
+
+Examples from completed maps on the same seed and camera
+
+- Seed 3 chose crescent-hollow at (5.14, -10.29), rotation 73.5°.
+  The procedural rim was 0.93 units above the hollow and the back
+  was 2.04 units above the open side. Its 0.964 score was close to
+  low-knolls at (-5.14, 0.00), rotation 343.5°, score 0.986. That
+  alternative had 0.48 units of rolling relief and balanced sides.
+  The seeded tie-break chose the crescent within the fit band. The
+  completed map has a river and one bridge. V44 produced a lake
+  there under the same waterway rules.
+- Seed 9 chose Sandstone Butte at (10.29, 20.57), rotation 322.7°.
+  The underlying shoulder was 2.20 units above its surrounding ground
+  and 2.34 above the lowest flank. The 0.937 score was close to the
+  broken escarpment at (15.43, 10.29), rotation 172.7°, score 0.959.
+  That alternative offered a 2.33-unit high-side drop. The seeded
+  tie-break selected the butte without a quota. Both maps have lakes
+  with different footprints.
+- Seed 8 stays procedural by design in V45 and reads no height file.
+  The unchanged water and route rules produced a river feeding a lake
+  with two bridges. V44 placed a notched crest and a lake.
+
+Completed-map audit on seeds 0–31
+
+| Measure | V44 | V45 |
+| --- | ---: | ---: |
+| Eligible and site-qualified | 18 | 15 |
+| Authored placements completed | 18 | 10 |
+| Procedural completions | 14 | 22 |
+| Procedural completions with no height file read | 14 | 17 |
+| Generation failures | 0 | 0 |
+| Median generation | 5.50 s | 3.70 s |
+| Worst generation | 10.35 s (seed 23) | 8.84 s (seed 5) |
+
+Both profiles were generated in alternating order, with the same
+Node clock and local disk loader. Timing includes selection, any
+export read, and full map generation. It excludes browser rendering,
+route checks and the separate repeat runs. The median selection plus
+read was 29.77 ms for V44 and 1.48 ms for V45.
+
+Every map passed its trail validation and all 80 initial route checks
+across 20 agents, two planners and two navigation modes. All 32 V45
+maps regenerated to the same serialized digest. Five winning
+selections (0, 1, 2, 16 and 25) each read one height file before
+generation accepted a procedural retry. Each of the 17 procedural
+selections read no file. No map read a runner-up export.
+
+Across the paired maps, the visible tread layout changed on 21
+seeds, the lake footprint or presence changed on 20, and the
+river/lake category changed on five. These were outcomes of the
+terrain changes through existing water and trail rules.
+
+The first two columns below count selector winners on seeds 0–1023.
+The last two count completed placements on seeds 0–31. All 16 forms
+qualified on at least one landscape. Three did not win this sample.
+
+| Form | V44 selected | V45 selected | V44 placed | V45 placed |
+| --- | ---: | ---: | ---: | ---: |
+| asymmetric-upland | 156 | 1 | 5 | 0 |
+| branching-spur | 137 | 102 | 3 | 3 |
+| broad-saddle | 15 | 9 | 0 | 0 |
+| broken-escarpment | 14 | 108 | 1 | 1 |
+| crescent-hollow | 6 | 57 | 0 | 1 |
+| divided-ridge | 15 | 11 | 0 | 0 |
+| eroded-basin | 14 | 125 | 0 | 4 |
+| exit-ramp-basin | 111 | 0 | 1 | 0 |
+| low-knolls | 12 | 155 | 0 | 0 |
+| mesa-ramp | 11 | 0 | 0 | 0 |
+| notched-crest | 72 | 1 | 2 | 0 |
+| offset-peaks | 12 | 12 | 0 | 0 |
+| ravine-mouth | 6 | 1 | 0 | 0 |
+| sandstone-butte | 1 | 32 | 0 | 1 |
+| stepped-valley-wall | 21 | 36 | 2 | 0 |
+| terraced-side-shelf | 110 | 0 | 4 | 0 |
+
+Matched browser captures for seeds 3, 9 and 8 are in
+v45-matched-gameplay.jpg beside the worktree. The playable preview
+opened on seed 3 and generated seed 8 from the sidebar without
+console errors. The capture harness is outside the playable app.
+
+Six focused tests, the production build and the diff check passed.
+The historical V44 seed 11 run finished in 120.15 s. V41 seed 37
+finished in 205.35 s with either planner, and V36 seed 54 still
+crossed the bridge with either planner. The Vite chunk-size warning
+is unchanged. V45 is left uncommitted for review.
+
+#### V46 Gaea landforms for different evacuation routes
+
+- V45 is checkpointed at 2f8116d. Five original editable Gaea graphs
+  built successfully with native erosion. See docs/gaea-v46-catalog.md
+  and terrain-authoring/gaea-v46/exports.json for provenance.
+- The shared selector now offers 21 candidates in V46. V45 retains 16.
+  The 0–1023 sweep had 650 eligible and 650 site-qualified selections
+  in both versions. V46 still had 374 procedural selections. All 1024
+  results, including position and rotation, matched under both
+  reordering tests. Winner counts for the five new forms were 84
+  diagonal plateaus, zero two-pass ridges, three valley benches, one
+  linked-depressions selection and six cliff aprons.
+- Completed natural examples were seed 3 diagonal plateau, seed 1333
+  two-pass ridge, seed 1720 sunken valley bench, seed 488 linked
+  depressions and seed 20 breached cliff apron. The catalog adds five
+  confirmed forms to the existing 16. The fixed selector sweep and
+  expanded witness search are separate. The gameplay contact sheet
+  and source export contact sheet are beside the worktree.
+- Seed 488 replay uses Global, A*, Path-first, calm and 20 C, with
+  ignition at grid (83,0). Agent 6 departed Origin 1 from grid
+  (106.29,59.14) and reached Safe 1 at grid (102.5,118.5) in 182.95 s.
+  The fixed-step trace climbed 5.35 world units and descended 5.22.
+  All 20 agents evacuated. The route sampled 144 positions inside
+  the inner footprint of the authored depressions.
+- Four focused tests passed. V44 seed 11 finished at 120.15 s, V41
+  seed 37 finished at 205.35 s with both planners, and V36 seed 54
+  still crossed its bridge. The production build passed with the
+  existing Vite chunk-size warning. The browser rendered the V46
+  preview without console errors.
+
+The paired 0–31 run completed all 32 maps in each profile. Each had
+15 site-qualified selections. V45 completed 10 placements and 22
+procedural maps. V46 completed 11 placements and 21 procedural maps.
+Each profile made zero asset requests for its 17 procedural
+selections. V46 read one selected file on four additional seeds
+whose final map used a procedural retry. V45 did so on five.
+
+Generation and one local disk read where applicable took a median
+4.10 s and worst 10.60 s in V45, and a median 4.51 s and worst
+10.58 s in V46. Both worst cases were seed 5. The paired timed runs
+alternated order and ran under a mixed local workload, with browser
+capture and historical regression work overlapping some trials.
+Seeds 3, 16 and 20 changed tread and lake geometry through the
+existing rules. The water category also changed on seeds 3 and 16.
+
+Deterministic regeneration passed on all 32 V46 maps. Each profile
+passed 2,560 initial route checks across the 32 maps. The five
+additional witness checks also passed all 80 route searches per
+map. The authored depressions lowered the terrain by up to 1.04
+world units along the seed 488 agent trace.
+
+## 2026-12-07 — V47 river placement review
+
+- Checkpointed V46 locally as `4656ef6`. V47 uses the same terrain and Gaea
+  selector. The old endpoint targets already covered the available entry/exit
+  range. The router favored low terrain with a weak guide between those targets.
+  A channel also needed to survive the wet-trail and bridge checks. Bent or
+  branched wet trails were the most common river crossing rejection.
+- V47 tries a seeded interior waypoint on up to eight attempts per channel
+  kind, using a stronger guide for those attempts. If the bounded search
+  finds no river, it retries the original V46 search before falling back to
+  a lake. The downstream profile, setbacks and validation rules still apply. A changing river can change the
+  bridge and route an agent actually uses.
+- Audit pairs use seeds 0–31 and the preregistered fresh seeds 103, 107, 109,
+  113, 127, 131, 137, 139. Each paired first pre-water terrain is compared by
+  hash. Position histograms count centerline points in the middle 60% of the
+  primary axis, with endpoints counted separately. For north–south reaches,
+  the transverse strips are the actual west–east map columns. For east–west
+  reaches they are map rows.
+- Seed 1 converts a V46 lake fallback into a V47 river with a working deck at
+  x=75, z=104–108. Start at (30,0), Global / A* / Path-first, calm, 20 °C.
+  Automated replay tracked zero-based agents 15–19 (Origin 3) across between
+  57.75 and 64.20 s and agents 0–5 (Origin 1) between 68.45 and 76.85 s.
+  All 20 evacuated by 152.90 s. Browser capture shows the crossing around 71 s.
+- Focused tests passed for V47 pre-water terrain, downstream levels and
+  trail validation, historical V46 seed 488, and historical V36 seed 54
+  with both planners. The production build passed with Vite chunk-size warnings.
+  Human review is pending. Lake shore shape, tributaries, oxbows, cascades
+  and continuous vegetation wind remain separate.
+
+### V47 initial waypoint search audit results
+
+| Batch | Profile | Intentional lakes | Accepted rivers | River → lake | Dry | Failed | Median / worst generation |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 0–31 | V46 | 13 | 7 | 11 | 1 | 0 | 3.34 / 7.44 s |
+| 0–31 | V47 | 13 | 8 | 10 | 1 | 0 | 4.32 / 13.15 s |
+| Fresh | V46 | 3 | 0 | 5 | 0 | 0 | 6.34 / 9.50 s |
+| Fresh | V47 | 3 | 1 | 4 | 0 | 0 | 6.60 / 10.77 s |
+
+- On seeds 0–31, columns 2–3 and 8–9 held 30.7% of proposed and 16.6% of
+  accepted north–south interior centerline points in V46. Both percentages were
+  unchanged to one decimal place in V47. The observed outboard concentration
+  was not supported by this sample. Across both axes, the corresponding
+  transverse interior shares were 32.7% proposed / 20.2% accepted in V46 and
+  33.0% / 21.6% in V47. The V46 endpoints put 39.1% in those strips.
+- In the 0–31 batch, bent or branched wet trail rejected 629 V46 attempts and
+  1,252 V47 attempts. Other frequent reasons were lateral junctions (205/346),
+  facility setbacks (198/383) and missing receiving basins (139/250).
+  Counts include retry attempts. V47 preserved every V46 river in these
+  samples, recovered seed 27 through the original search, and added a river
+  on seeds 1 and 103. Extra attempts raised the slow-end generation cost.
+- All 40 paired first pre-water hashes matched. Both profiles had 20 reachable
+  spawns under both planners and both movement modes on every completed map.
+  Terrain grade validation passed throughout and every V47 map replayed
+  identically. Timings cover generation and local height-file reads, with audit
+  instrumentation and some concurrent local verification. Scene setup is excluded.
+- The final V47 fallback regression and the historical river tests passed.
+  The local browser preview opened seed 1 without logged errors.
+
+### V47 follow-up — Individual river shape and bounded retry
+
+The position histogram describes a pool of points. The shape review measures
+each completed river's lateral range in the middle 60% of its primary axis
+and the bearing from source to outlet. Seven V46 rivers measured 17.4–72.4
+cells of lateral span. Five finished within 10° of the generator's main axis.
+Seed 14 finished 23.3° off-axis and seed 27 finished 28.4° off-axis. The two
+rivers added by the waypoint search span 42.6 cells (seed 1) and 24.0 cells
+(seed 103), with endpoint directions 0.0° and 9.9° off-axis respectively.
+The seven common centerlines and channel dimensions matched exactly.
+V46 never completed a river in the preregistered fresh batch.
+
+A long lateral sweep can coexist with an almost cardinal bearing. The generator
+routes row by row on a chosen primary axis, usually starting on one map side
+and flowing toward the opposite side or an inland receiving basin. The router
+can only move one lateral cell per row before smoothing. V47 changes the
+corridor guide; it does not add adjacent-side outlets. The evidence supports
+retaining broad bends where useful and deferring a broader outlet redesign.
+
+The bounded candidate keeps the full V46 river search first. Only after that
+search would fall back does it try up to five waypoint guides for the intended
+river kind, with the existing crossing-narrowing passes. The Gaea selector and
+water, walking, and fire rules stay the same.
+
+With audit callbacks off, the original waypoint search raised median / worst
+generation from 3.10 / 7.18 s to 3.57 / 10.59 s on seeds 0–31 and from
+5.37 / 7.09 s to 6.39 / 10.33 s on the fresh eight. The bounded retest
+recovered seeds 1 and 103 from the 16 V46 lake fallbacks across both batches.
+Its worst measured fallback time was 7.90 s. Keep the bounded retry for local
+review and defer new outlet geometry. The seed 1 run again sent agents
+0–5 and 15–19 across the bridge and finished with all 20 evacuated.
+All three focused tests, the production build and diff check passed.
+
+## 2026-12-07 — V48 river outlets review
+
+- Checkpointed verified bounded V47 as `ddd0bb7`. Retained the common Gaea
+  and terrain selection. The timed paired batches use seeds 0–31 and the
+  preregistered fresh seeds 151, 157, 163, 167, 173, 179, 181, 191.
+- For a boundary-reaching river intent, rank seeded adjacent-side entry and
+  outlet pairs by descent and a seeded variation term. Try up to four
+  pairs that descend at least 0.18 world units between endpoint samples.
+  Retain the local uphill penalty, non-increasing water surface, excavation
+  limit and the original V47 search and fallback.
+- A new candidate first uses the existing crossing validator. A failed
+  wet bend or fork can be reconnected within a small window, using one
+  straight wet deck with dry shoulders and keeping each existing trail
+  connection at the window boundary. The replacement rejects physical
+  blockers and over-grade cells. The normal carving/camp validators still
+  run on the result. Unused tread becomes nonfuel clearing. No separate
+  network of backup connectors is generated.
+- A flat controlled fixture covers a wet bend relocated onto one straight
+  deck. Another fixture checks both planners with an open dry Flexible
+  detour, active fire in that detour, and open water where the detour was.
+  Movement and bridge fire code are unchanged. Lake shapes, tributaries,
+  oxbows, cascades and vegetation wind remain pending.
+
+### V48 comparison results
+
+| Batch | Version | Rivers | River to lake | Intentional lakes | Dry | Failed | Median / worst generation |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 0–31 | V47 | 8 | 10 | 13 | 1 | 0 | 3.21 / 7.98 s |
+| 0–31 | V48 | 11 | 7 | 13 | 1 | 0 | 2.76 / 8.19 s |
+| Fresh | V47 | 2 | 5 | 1 | 0 | 0 | 5.07 / 6.41 s |
+| Fresh | V48 | 2 | 5 | 1 | 0 | 0 | 5.04 / 6.33 s |
+
+Matched timings alternate profile order and exclude audit callbacks, path
+verification and scene setup. All 80 completed maps passed terrain grade
+validation and all 20 starting routes under each planner and mode.
+
+Seeds 10, 11, 14 and 24 produced adjacent-side courses. Seed 11 runs
+298.7° clockwise from north, spans 28.6 lateral cells through the middle 60%
+of the reach and uses one existing usable trail crossing. Seed 10 runs
+336.2° with a 17.6-cell span and has no bridge. Seed 14 replaces its old
+opposite-side course. Seed 27 still follows its previous long sweep.
+See the paired overhead audit for the other completed centerlines.
+
+No repaired crossing survived in the sampled generated maps. There were
+16 no-short-relocation rejections in the fixed batch and four in the fresh
+batch, counted per attempt. The matched repair illustration is a controlled
+fixture. The preview rendered seed 11 without logged browser errors.
+
+The 14 focused tests passed, including historical V47 seed 1 with 11 bridge
+crossings and all 20 agents evacuated. The production build and diff check
+passed. V48 remains uncommitted for visual review.
+
+## 2026-12-08 — V49 lake variety review
+
+V48 was checkpointed at `a3a4b26`. Its audit found intentional ponds,
+medium valleys, coves and armed lakes, and large coves. River fallbacks
+included ponds, medium coves and armed lakes, and one large valley lake on
+seeds 0–31. The fresh batch was preregistered as 193, 197, 199, 211, 223,
+227, 229 and 233.
+
+V49 surveys low terrain in multiple directions to orient the basin, stop
+at rises and retain longer reaches along low ground. It bounds relief,
+area and bank clearance before attempting to carve. It retains the pond,
+existing lake and river-inlet paths. Each comparison seed retained its
+V48 river geometry. A short trail intrusion first uses its existing
+crossing if viable. A failed wet bend or fork can try the bounded V48
+crossing relocation. A proposed deck must serve a shorter or sole initial
+route. No new dry-shore rerouter was added. Shoreline and scorch rendering
+use the existing pipeline.
+
+In seeds 0–31, intentional pond / medium / large counts stayed 3 / 6 / 4.
+Fallback counts stayed 1 / 5 / 1. V49 added terrain-fit valleys, coves and
+basins to those groups. In the fresh batch intentional counts stayed
+0 / 3 / 1 and fallback counts stayed 2 / 0 / 0. River-fed basin counts were
+three in the fixed batch and one in the fresh batch in both profiles.
+The matched overhead sheet lists each seed's shape and size.
+
+Median / worst generation measured with audit callbacks off was
+3.55 / 10.19 s (V48) and 3.68 / 12.04 s (V49) for 0–31, and
+3.99 / 8.25 s (V48) and 3.09 / 6.82 s (V49) for the fresh batch. The
+generation jobs overlapped during the early portion, so these are observed
+local times and do not isolate CPU cost. No maps failed. All 80 maps passed
+trail validation and reachable starts for 20 agents under both planners
+and navigation modes. All 40 V49 maps regenerated identically.
+
+Seed 4 is an asymmetric pond, seed 25 a medium terrain-fit cove, and
+seed 6 a large valley lake. On seed 5, Global / A* / Path-first with calm
+wind at 20 °C and ignition (31,0), agents 16–19 from Origin 3 crossed the
+lake bridge around 41–45 s and reached Safe 1. The intact starting route
+was 119 steps, and closing the deck left that origin without a Path-first
+route. All 20 evacuated at about 120 s. The crossing was captured in the
+browser. The V49 preview opened seed 6 without logged browser errors.
+
+Nine focused tests passed, including historical V48 seed 11, V47 seed 1
+and the V34 seed 13 lake replay. Build and diff checks passed. V49 is local
+and uncommitted for visual review. Tributaries, oxbows, cascades and
+vegetation wind remain pending.
+
+## 2026-12-08 — V50 water bodies and bridge review
+
+Checkpointed V49 at `7889c83`. Recorded fresh seeds 239, 241, 251, 257,
+263, 269, 271 and 277 before editing. The fixed comparison is seeds 0–31.
+
+Seed 3 has the same river, seven deck cells, two landings and water-cell
+footprint in V47, V48 and V49. Cross sections eight centerline samples
+upstream, at the middle of the deck and eight samples downstream measure
+3.68, 4.62 and 5.08 logical cells in the channel field. Clipping against
+the fine bed leaves about 3.68, 4.27 and 5.03 cells of exposed water,
+excluding deck occlusion. The logical footprint intersects 5, 5 and 9
+cells on those sections. The deck covers water from above and the existing
+dry approach grades clip a small fringe. The width changes gradually and
+there is no synthetic minimum-radius retry on this particular crossing.
+The V50 seed 3 matched view preserves the channel and landings.
+
+For new V50 maps, failed river crossings try bounded local relocation at
+full channel width. If they cannot fit, generation can choose another
+candidate or fall back. This replaces the previous retry that shrank the
+channel to a fixed radius next to the deck. V50 accepts up to two existing
+crossings when their deck runs are separated by at least six logical cells
+before wooden approach extensions. It does not lay a backup route.
+
+After the primary result, an independently seeded search can reserve one
+small pond. Its conservative clearance leaves both banks and the trail
+outside the secondary grading, and the original water validators still run.
+The fine water mesh samples the primary channel and secondary pond at their
+own levels, and both bodies share the same nonfuel and movement rules.
+Dry maps skip the secondary search.
+
+| Batch | Version | One connected water system | Disconnected water | River with two decks | Dry | Failed | Median / worst |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 0–31 | V49 | 31 | 0 | 1 | 1 | 0 | 3.59 / 10.27 s |
+| 0–31 | V50 | 23 | 8 | 1 | 1 | 0 | 3.56 / 7.83 s |
+| Fresh | V49 | 7 | 0 | 0 | 1 | 0 | 2.73 / 8.30 s |
+| Fresh | V50 | 6 | 1 | 0 | 1 | 0 | 2.77 / 5.82 s |
+
+The single-system column includes connected river-fed lakes. In both
+versions there were three river-fed maps in the fixed batch and none in
+the fresh batch. Seeds 1 and 27 had V49 crossings with a 0.95-cell
+narrowing radius and fall back to lakes in V50. Seed 8 retains its two
+distinct existing crossings. Seeds 0 and 12 illustrate lake-plus-pond and
+river-plus-pond configurations. The fresh batch's disconnected example
+is seed 251. Alternate version order used generation timings without audit
+callbacks, route verification or scene setup. All 80 maps passed slope
+and initial-route checks for all agents under both planners and navigation
+modes. Every V50 map regenerated identically. Browser review confirmed
+the matched seed 3 overheads and opened seed 8 without logged errors.
+
+Seed 8 middle planks at (50,50) and (81,111) each burned and collapsed
+in separate ignition trials. Controlled full-deck closures then isolated
+navigation from other fire changes. Closing (50,50) leaves 20 reachable
+Path-first starts, seven using the other deck. Closing (81,111) leaves 13
+reachable Path-first starts. Flexible has 20 legal routes in either case.
+Both planners agreed, and no route used the removed deck or open water.
+The historical V49 seed 5 replay again sent agents 16–19 across to Safe 1
+and evacuated all 20. Fourteen focused tests passed after correcting the
+test's bank order, along with the production build and diff check.
+
+## 2026-12-08 — V51 tributary review
+
+V50 was checkpointed at `399b702`. The fresh seeds were recorded as
+281, 283, 293, 307, 311, 313, 317 and 331 before implementation.
+The fixed batch remains 0–31.
+
+After the V50 primary water search and disconnected-pond search, V51 can
+survey up to eight joins. Each survey follows nearby lower-cost ground
+back from the mouth to find a higher source. It rejects large steps in the
+water profile, separate entry into the primary channel and overlaps with
+lake or facility setbacks. A successful branch is narrower than the main
+river and its level reaches the main channel at the join.
+
+The existing water and slope checks validate each branch. Trail conflicts
+can use one intact-width crossing or the existing bounded relocation.
+Existing primary decks and landings are protected, and the generator skips
+a branch that cannot fit. The new water uses the normal navigation and fuel
+ledger. Terrain shaping only lowers the additional bed, and preserves the
+main river's water level inside the overlap.
+
+| Batch | Main rivers V50 / V51 | V51 searched | Branches | Failures | Median / worst V50 | Median / worst V51 |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| 0–31 | 9 / 9 | 4 | 3 | 0 | 3.45 / 7.35 s | 3.49 / 7.43 s |
+| Fresh eight | 0 / 0 | 0 | 0 | 0 | 3.94 / 9.53 s | 3.87 / 9.79 s |
+
+Of the nine fixed-batch rivers, five took the seeded single-river path.
+Candidate rejections among the four searches included 12 unsuitable
+higher corridors or grades, one facility setback, one flooded trail
+bend, and one approach that blocked the continuous channel core.
+Timings excluded audit callbacks, route checks and scene setup.
+The primary rivers, basins and isolated pond shapes matched across all
+40 pairs. Every V51 map regenerated identically, and all 80 maps passed
+trail grades and all 20 initial routes under both planners and modes.
+
+Seeds 10, 23 and 28 produced tributaries. Seed 10's mouth is near
+(22.08, 122.5). Its source is 0.321 world units above the join. Width
+tapers from 2.16 to 1.74 logical cells along the branch. The rendered
+join was continuous in overhead and oblique browser views. Seeds 23 and
+28 provide a main river with an existing bridge and a river-fed lake with
+an isolated pond respectively. None of the accepted branches added a
+bridge, so the audit did not yield a tributary-crossing replay.
+The local V51 preview loaded without logged browser errors.
+
+Five focused tests passed, including wet centerline rendering and nonfuel
+movement/fire checks on seed 10, V50 seed 8 bridge loss, V50 seed 12's
+isolated pond, and the V49 seed 5 evacuation across its lake bridge.
+The production build and diff check passed. V51 remains uncommitted.
+
+## 2026-12-08 — V52 natural water review
+
+V51 was checkpointed at `fa14395`. The fresh comparison seeds were
+recorded as 337, 347, 349, 353, 359, 367, 373 and 379 before editing.
+The fixed batch is 0–31. Seeds 151, 157, 197, 199 and 311 are a separately
+selected supplement from archived river and lake-pair data. Use this group for targeted comparisons only. The USGS and Landsat review is in
+[v52-waterway-references.md](v52-waterway-references.md).
+
+V51 generated periodic terms in the corridor guide, post-route centerline
+and bank width. The fine-mesh clipping followed that input. V52 removes
+those periodic terms in its own profile, keeps the route in low ground
+and derives smoothly varying widths from the surrounding shoulder heights.
+The raster routing and pinned bridge anchors still apply. Seed 3's
+five-cell-heading accumulated absolute turn fell from approximately
+441° to 273°. It retains its bridge and a less oscillatory centerline.
+
+The tributary search adds a soft preference for downstream-facing mouths
+and responds to local shoulder height along the branch. Seed 10's
+confluence moved about seven cells with the river and still has a smooth,
+continuous waterline. It remains a wide-angle join. Seed 28 retains a
+tributary, and seed 23's V52 layout falls back to a lake.
+
+The main lake and detached pond were both classified as cove on V51 seed 9.
+After interpolating both radial profiles to 120 angles, scaling to equal
+root-mean-square radius and choosing the rotation that minimizes RMS
+distance, the error was 0.156. V52's contour survey relocates the pond
+and yields 0.305 on the same comparison. The primary cove is unchanged.
+On V51 seed 311, two valley outlines scored 0.097, consistent with the
+shared radial basin templates producing similar forms. A naturally
+simple basin can still produce a round pond.
+
+Captured label-free, fixed-camera overheads for seeds 3, 10, 9, and
+the untuned fresh seed 349. The simulator preview opened seed 10 without
+console errors. No real-world outlines are used at runtime.
+
+| Batch | Rivers V51 → V52 | River-to-lake fallbacks | Failures | Median / worst V51 → V52 |
+| --- | --- | --- | --- | --- |
+| Seeds 0–31 | 9 → 7 | 9 → 11 | 0 → 0 | 3.44 / 8.27 s → 4.12 / 9.76 s |
+| Fresh eight | 1 → 2 | 4 → 3 | 0 → 0 | 3.96 / 4.86 s → 3.22 / 6.66 s |
+| Selected supplement | 2 → 3 | 3 → 2 | 0 → 0 | 4.31 / 5.00 s → 4.54 / 5.48 s |
+
+The times exclude audit callbacks, route validation and scene setup.
+All 90 completed maps passed initial reachability and terrain slope
+checks under both planners and navigation modes. All 45 V52 results
+regenerated identically. The navigation, fuel, hazard and destination
+selection rules use the previous implementation.
+
+Measured between local centerline chords, seed 10's tributary entry
+angle moved from 68.5° to 57.2° relative to downstream. Seed 28 moved
+from 86.5° to 76.3°. The V52 seed 28 join moved within the map. On
+supplemental seed 311 the equal-size aligned outline RMS moved from
+0.097 to 0.317. Some other pairs moved closer, as expected when the
+rule fits local terrain without a shape-diversity quota.
+
+Seven focused tests passed, including V52 water/render agreement, the V50
+seed 8 two-bridge regression, and the V49 seed 5 lake evacuation. A separate
+V52 seed 199 probe ignited repaired tributary plank (23,85), verified
+collapse and reset, and found that all 20 starts still had legal routes
+under both navigation modes and planners after the tested loss. The
+production build and diff check passed. V52 remains local and uncommitted.
+
+### V52 tributary source and bank review
+
+Seed 10's inland source used a radius of 0.95 logical cells, nearly the
+same as its downstream reach. Distance to a finite centerline wrapped
+the wet footprint around that endpoint. The bed used the same cut per
+unit of distance from the bank, and the shallow-water palette outlined
+the resulting cap in pale teal. The cap existed in the water footprint
+as well as the render.
+
+The V52 inland head now tapers over the first six centerline intervals.
+At seed 10 the head width goes from 0.95 to approximately 0.53 world
+units, with a rounded tip and a shallower bed. The taper uses the same
+channel profile for the bed, logical wet footprint and visible surface.
+The survey can also reach an eligible map boundary and retain a
+full-width upstream entry. Source and confluence checks still reject a
+candidate if its bed or routes cannot support it.
+
+V52 shore color uses the fine terrain grade and the channel or basin
+outline. Steep banks favor darker exposed soil, and gentler edges get
+localized gravel and shallow-water color. Dirt and gravel blend before
+the trail and fire layers. Existing grounded rocks remain in place.
+There is no new reed scattering or decorative shoreline geometry.
+The continuous V52 shore profiles, dry-side scorch and fire rules
+remain in use. V51 remains available for replay.
+
+Matched captures use the same camera and lighting at seed 10's source
+near (61.4, 128.5). Seed 28 and seed 9 show the treatment on a separate
+tributary and a lake bank.
+
+The matched 40-seed rerun kept the same primary rivers (7 of 32 and
+2 of 8), river-to-lake fallbacks (11 and 3), and tributaries (3 and 0).
+No map failed, and all starts reached safety with both planners in
+both navigation modes. Seeds 9, 10, and 28 regenerated identically.
+With audit callbacks off, median/worst generation was 4.12/9.76 s
+before and 4.32/9.80 s revised for seeds 0–31. The fresh eight went
+from 3.22/6.66 s to 3.83/6.57 s. The earlier measurements were archived
+in a separate run using the same generation timer; these are
+whole-generation timings and do not isolate shoreline rendering.
+
+Seed 28 now draws its tributary from the east boundary. The primary
+bridge remains unchanged and the tributary deck gains one section
+at (132,78) to fit the revised crossing.
+
+Focused water regressions passed, including ray sampling against the
+seed 10 wet mask, downhill centerline and confluence continuity, V51
+replay, V50 seed 8 two-bridge loss, and V49 seed 5 lake evacuation.
+Direct bridge probes confirmed ignition, collapse and reset at
+seed 28 (132,76) and supplemental seed 199 (23,85). After the tested
+collapse, all 20 starts retained routes in both modes and planners in
+each case. Browser captures and the playable seed 10 preview loaded
+without console errors. Production build and git diff --check passed.
+This revision is uncommitted for visual review.
+
+### V54 visual water drops
+
+V53 and its controlled oxbow fixture are archived on the local
+`codex/map-expansion-144` branch at `57e8b94`; the raw comparison remains
+in local `logs/v53`. No natural oxbow formed among nine rivers in the
+40-seed comparison. The separate `codex/waterfall-review-v54` branch
+starts from verified V52 (`3376a0b`), with no V53 generation changes.
+
+V54 surveys slopes along both accepted water courses. Short sustained
+drops become cascades, while an isolated sharp lip with flatter water
+on both sides can qualify as a waterfall. A candidate needs water
+over the original bed at each surveyed station and clearance from
+bridge landings. Sites are ranked by fall and capped at two per map.
+The shader follows distance down the existing clipped water mesh and
+adds restrained foam around the receiving reach. It uses one vertex
+attribute and a time uniform; reduced motion uses a stationary
+pattern. The visual layer leaves geometry and picking in place.
+
+The fresh seeds were recorded before tuning (601, 607, 613, 617, 619,
+631, 641, 643). The matched timing alternates V52 and V54; it includes
+terrain data loading and generation and excludes the separate route
+checks and renderer setup.
+
+| Batch | Primary rivers + tributaries | Suitable / accepted drops | Lake fallbacks / failures in both versions | Median / worst V52 → V54 |
+| --- | --- | --- | --- | --- |
+| Seeds 0–31 | 7 + 3 | 4 / 4 | 11 / 0 | 3.95 / 8.44 s → 4.19 / 8.48 s |
+| Fresh eight | 3 + 3 | 1 / 1 | 2 / 0 | 3.69 / 7.05 s → 3.65 / 7.08 s |
+
+All five accepted drops were cascades. No natural reach qualified as
+a discrete waterfall lip, so that classifier was checked with a
+controlled lip fixture. The map comparison matched the full generated
+state after excluding the review label and visual drop metadata. All
+20 starts had legal routes under both planners and navigation modes
+on every map, and the slope checks passed. Natural examples include
+seed 10 (2.99 world units on the main reach), seed 24 (1.81), and
+fresh seed 619 (0.16 on a tributary).
+
+On seed 10, six warm CPU geometry builds had medians of 63.7 ms for
+V52 and 88.3 ms for V54. The drop survey took approximately 0.12 ms.
+The active mesh adds a 387,168-byte vertex attribute and shares the
+existing water draw. GPU frame time was not measured separately.
+
+Nine focused tests passed, followed by a rerun of both cascade tests
+after softening the shader. The production build and diff checks
+passed. The browser displayed the playable seed 10 preview and the
+natural cascade at matching overhead and gameplay cameras. Two
+stationary-camera captures verified visible animation. V54 remains
+uncommitted for local review. Vegetation wind and Enhanced graphics
+remain separate passes.
+
+### V55 water motion and natural cutoffs
+
+V54's normal-speed seed 10 capture was made before V55 changes. The
+next version keeps its cascade shader and adds slower surface motion.
+Directions are interpolated between channel tangents and blend into
+the receiving channel at joins. Still water uses low-contrast ripples.
+Both run on the same clipped mesh and share the existing draw. Reduced
+motion stops streak motion and uses a stationary cascade pattern.
+
+The V53 validator checks candidate cutoffs on the accepted river and
+on a small set of prospective bends. The additional search checks up
+to 22 seeded windows for a short downhill connection and low terrain
+on either flank. It tries meanders on the measured floodplain and
+grades at most two full prospective channels. A proposed meander
+must function as a full river before a cutoff can retain its loop.
+The cutoff must preserve dry separation, camp and trail protection,
+bridge landings and initial routes. All failed trials leave the
+ordinary channel in place.
+
+Matched timing uses seeds 0–31 and fresh seeds recorded before tuning
+(661, 673, 677, 683, 691, 701, 709, 719). Route checks and audit-enabled
+deterministic replays run outside the timing interval.
+
+| Batch | Primary rivers / lake fallbacks / failures, both versions | Eligible approaches / tight bends / accepted cutoffs in V55 | Median / worst V54 → V55 |
+| --- | --- | --- | --- |
+| Seeds 0–31 | 7 / 11 / 0 | 52 / 14 / 4 | 4.13 / 9.09 s → 4.58 / 8.96 s |
+| Fresh eight | 1 / 1 / 0 | 4 / 0 / 0 | 3.16 / 6.35 s → 3.18 / 6.45 s |
+
+Counts refer to surveyed approaches and candidate bends rather than
+unique floodplains. In the fixed batch, the main rejection reasons
+were infrastructure conflicts (102 candidate arcs), no short downhill
+neck (63 windows), and no dry cutoff (27 candidate arcs). Five flank
+surveys failed the floodplain relief or elevation check and three hit
+a boundary or receiving basin margin. Two rivers followed the seeded
+ordinary-river choice. The fresh batch had 18 windows without a short
+downhill neck and 12 candidate arcs in conflict with infrastructure.
+
+Naturally generated oxbows appeared on seeds 1, 3, 14, and 24. In all
+four pairs, the existing bridge decks and tributary geometry matched
+V54. All 80 matched maps passed initial reachability for all 20
+agents under both planners and navigation modes, including trail
+slope validation. All eight V55 river maps regenerated identically.
+Seed 3's former bend was 13.25 world units long. Its 7.84-unit
+cutoff leaves a detached pool and a continuous dry strip.
+
+In two alternating four-second browser runs per setting at the same
+seed 10 camera, motion on and off each measured 6.90 ms median and
+7.30 ms p95 frame intervals. Each window captured 576 frames, near
+the display refresh rate. This measures frame pacing rather than
+isolating GPU cost.
+
+The matched V54 and V55 WebM clips each decode to 135 frames with
+about 4.46 seconds of recorded timestamps. The natural seed 3
+overhead and gameplay views show its active cutoff, former loop and
+dry strip. The playable seed 3 preview loaded without console errors.
+Fourteen focused tests passed, including V55 seed 3 water-mask,
+downhill-flow and bridge-collapse checks. All three V55 motion
+tests passed again after softening the ordinary current shader, along
+with the production build and diff checks. V55 remains uncommitted
+for review. Vegetation wind and Enhanced graphics remain separate.
+
+### V55 bank and abandoned-channel revision
+
+Seed 1's separated pool is the generated oxbow. Its water layout has
+no secondary pond, and V54 has no pool there. Comparison plots keep
+the route centerline, logical cells and rendered triangles separate.
+Section widths are measured by intersecting the actual rendered
+surface triangles with cross-channel lines.
+
+The earlier river radius gave both banks the same profile. The
+excavation used a constant factor (0.23 times signed distance to
+the bank), making a symmetric V even where the terrain allowed
+a shelf. The seed 1 main-channel control sections measured
+2.60–2.65 units across before revision. The exposed controls now
+measure 3.28–3.66, while the two bridge sections stay at 2.61 and
+2.62. The confluence is 2.55 to 2.59, and the selected tributary
+section changes from 1.08 to 1.44 with a shallower bed.
+
+The revision retains the centerline and samples the original terrain
+independently on both banks. A low, open bank can spread into a shelf
+while a rising bank stays more confined. The section survey blends
+across neighboring stations and retains the original section near
+protected routes. Any proposal that changes the protected wet
+footprint, loses channel depth, closes an oxbow's dry strip, or fails
+the existing route validator leaves the original channel in place.
+Newly exposed channel margins become bare, nonfuel ground.
+
+The untuned seed 29 comparison exposed a case where the bank grader
+reached a receiving lake rim. A protected shoreline collar now keeps
+the basin terrain intact and fades the river cross-sections into
+the mouth. The V54 comparison is retained for that rim check.
+
+The former channel now contributes both its curved alignment and its
+graded bed to the oxbow. Bed samples set the remaining cross-sections,
+with shallow sediment plugs tapering into both ends. This keeps the
+remnant connected along the old bend and avoids full-radius end caps.
+Logical reservations use the same fine-triangle edge and depth clipping
+as rendering on reshaped water. Animation still uses the existing
+current and ripple shaders.
+
+Reference decisions compared relative width and depth over a few
+channel widths. The real-world examples span longer absolute distances
+than FireFront's 72-unit map. No real outline was imported.
+
+- Glenwood Canyon and the New River near Fayette Station in the existing
+  USGS windows support retaining uniform widths where the valley confines
+  a reach. [USGS hydrography](https://www.usgs.gov/national-hydrography/access-national-hydrography-products)
+- The USDA small-stream riffle–pool survey shows inside bars, outside
+  cutbanks, and broad shallow sections. This informed the independent
+  bank measurements, variable submerged shelf and depth limits.
+  [USDA cross-section reference](https://efotg.sc.egov.usda.gov/references/public/WI/580-8_Detailed_Instructions_for_Reference_Reaches.pdf#page=4)
+- The Mayes Lake and Crane Lake aerial view on the Pearl River and its
+  sediment study connect the remaining wet outline to the abandoned
+  bed and neck plugs. The Ucayali sequence shows the same pattern on
+  a much broader floodplain. These informed the tapered end fill.
+  [Pearl River field study](https://www.gcags.org/exploreanddiscover/2018/00405_willis_and_musselman.pdf#page=2)
+  [NASA Ucayali sequence](https://science.nasa.gov/svs/the-meandering-ucayali-river/)
+
+Across the same 40 seeds, all eight rivers accepted the final bank
+sections. Seed 28 initially fell back on the 20° trail limit at
+(128,112). It passed after adding the receiving-lake collar.
+The five river maps with basins were retimed and rechecked after the
+collar change. Bridge decks match earlier V55 across the sample.
+The four accepted oxbows still occur on 1, 3, 14 and 24.
+
+| Batch | River-to-lake fallback / failures | Median / worst earlier V55 → revised V55 |
+| --- | --- | --- |
+| Seeds 0–31 | 11 / 0 in both | 4.58 / 8.96 s → 3.85 / 10.81 s |
+| Fresh eight | 1 / 0 in both | 3.18 / 6.45 s → 2.99 / 8.63 s |
+
+These are whole-generation timings from separate runs using the same
+seed sets and timer. They do not isolate bank grading. Reachability
+and slope checks passed for all 40 maps. All eight generated river
+maps regenerated to identical authored state when audited
+outside the generation timer.
+
+
+Fifteen focused tests passed before the receiving-lake correction.
+Five targeted tests passed again afterward, including seed 29's
+unchanged rim heights, the seed 1 water mask, and seed 3 downhill
+flow, picking and bridge collapse. The production build and diff
+checks passed after the final correction. Browser review captured
+matched seed 1 views, seed 29's untuned reach, and seed 3's second
+oxbow. The live seed 1 preview opened without console errors.
+V55 remains uncommitted and V54 stays at `72722e6`.
+
+V55 checkpoint review: oxbows work, and their shapes still need visual polish. Oxbow polish is outside V56.
+
+### V56 vegetation wind
+
+The local review profile is waterways-wind-v56. It uses the V55 generator
+and preserves its map, fire, water, routing, and evacuation behavior.
+The renderer uses the fire model's map-relative weather vector. Grass
+bends most, brush flexes, and only tree crowns sway. A shared deformation
+moves vegetation and its shadows together while keeping roots fixed.
+Calm retains faint idle sway. Direction changes ease in smoothly.
+Animate vegetation can be turned off in Weather, and the browser's
+reduced-motion preference also suppresses sway. The visual clock pauses
+when scene interaction is disabled or the document is hidden and rewinds
+on simulation reset.
+
+Seed 9 provides a fixed forest-edge comparison at calm, 20 and 40 km/h
+and a normal-speed east-to-west reversal. The browser confirmed reset
+and regeneration retained the unchecked animation option and reported
+no console errors. Four-second browser frame samples after warmup on
+seed 9 gave orbit medians of 6.90 ms with motion on and off (p95 7.60
+and 7.50 ms). During active fire from (15,55), both medians were 7.00 ms
+(p95 10.20 and 10.30 ms). These are browser frame intervals on one setup.
+
+All 27 focused tests, the production build, and diff checks passed.
+Human visual review is pending. Oxbow polish and Enhanced graphics remain
+outside this increment.
+
+### V57 vegetation fields
+
+V56 was checkpointed at dce5ebc. V57 is the local waterways-fields-v57
+profile and uses exactly the same generated map. Three original grass
+meshes and three original shrub meshes are instanced. Broad seeded
+coverage and smaller gaps group tall grass on moderate slopes and open
+ground. A two-cell clearance around protected ground and trail cells
+keeps tall blades away from approaches even while leaning. Each added
+clump tracks its original grass cell's burn state. Replacement shrubs
+keep their V56 cell ownership and fire anchors. No added assets or
+logical fuel are needed.
+
+The V56 wind clock and reduced-motion setting drive a position-based
+wave across tall grass. Shrubs flex less, roots stay anchored, and the
+baseline crown response stays the same. The shader shares the motion
+with vegetation shadows.
+
+Seed 9 at (14,104) provided the matched field views and the normal-speed
+calm/east/west clip. Seed 10 at (8,101) supplied the untuned view. Browser
+checks confirmed reset and regeneration retained the disabled animation
+option, with no console errors. Four-second browser frame samples used
+the same scripted orbit or fixed fire camera with wind enabled. V56 and
+V57 medians were both 6.90 ms. Orbit p95 was 7.40 vs 7.60 ms. Fire p95
+was 10.00 vs 10.10 ms, with 188 burning cells in each run from (15,55).
+These are frame intervals from one browser setup. Visual review remains
+pending. Flame animation, smoke, and oxbow polish remain deferred.
+All 18 focused field, wind, Flexible navigation, and weather tests passed. The production build and diff check passed.
+
+#### V57 continuous meadow revision
+
+Removed the seeded interior-gap filter. The footprint is now determined
+by broad seeded coverage, logical grass fuel, slope and clearance.
+Every designated cell gets four independently grounded short clumps
+and two or three taller clumps. Upright and arching blades mix across
+the field. A separate regional seed-head layer keeps pale plumes local.
+The nonfuel seams visible on seed 9 remain bare. There are 638 eligible
+and fully planted cells on seed 9 and 1,234 on seed 10. The shorter
+understory moves less, keeping visible coverage through strong gusts.
+
+Inspected the free Quaternius Stylized Nature MegaKit glTF meshes from
+the Godot Asset Store (CC0). Common Short/Tall measured 155/326 triangles
+and Wispy Short/Tall measured 494/622. Inspected Mint's CC0 Pampas Grass
+Plant and Tall Wild Grass Clump GLBs (18,688 and 18,296 triangles,
+2,613,844 and 2,498,992 bytes). Mint's arching grass and pale pampas
+heads guided simplified silhouettes. The Sucker Punch GDC session
+informed the use of batched blades with spatially varying movement.
+Four original shared strip meshes are used at runtime, with 15–18
+triangles per clump and zero imported asset bytes.
+
+References:
+- https://quaternius.com/packs/stylizednaturemegakit
+- https://store.godotengine.org/asset/quaternius/stylized-nature-megakit/
+- https://mint.gg/free-3d-models/collection/grasses-and-reeds
+- https://gdcvault.com/play/1027033/
+
+Matched gameplay, overhead and footprint views cover seed 9 at (14,104)
+and untuned seed 10 at (8,101). Seed 9 also has a normal-speed calm,
+east and west comparison clip. Four-second matched browser samples
+with wind enabled gave earlier/revised V57 orbit median/p95 values of
+6.90/7.40 and 6.90/7.50 ms. Active fire measured 7.00/9.60 and
+7.00/9.70 ms, with 188 burning cells in both runs. These are frame
+intervals on one browser setup. All 18 focused tests passed, including
+full eligible-cell coverage, matched fire and evacuation, and Flexible
+cooled-brush traversal. Flame animation and smoke remain deferred.
+
+### V58 animated flames and smoke
+
+V57 is checkpointed at 1c52ded. The local waterways-fire-v58 profile
+reuses the exact V57 map, vegetation and simulation settings. V58 reads
+the existing burn transitions and uses two instanced rendering batches
+for flame tongues and smoke. Grass stays low, brush uses clustered
+tongues, and trees and occupied structure footprints have taller flames.
+Per-source phases and vertical deformation keep adjacent fires from
+pulsing together. Wind comes from the existing eased map-relative
+weather vector. Smoke rises before drifting, and the budget is capped
+at 144 wisps. Exhausted ground can emit faint wisps for up to 3.8 visual
+seconds. Ruin heat rendering remains separate.
+
+The effect clock freezes when scene interaction is paused or the
+document is hidden. Reduced motion uses stationary flames and smoke
+poses. Reset clears the batches and resets their clock. Regeneration
+disposes the old scene. Automated tests covered effect pause, reduced
+motion, reset, short cooling wisps, structure sources, the smoke
+budget, and matching V57/V58 fire and final evacuation results.
+
+Seed 9 supports both normal-speed clips: ignition (14,104) at the
+dense field and (15,55) at the woodland edge. Both show calm, 40 km/h
+toward east and a reversal toward west. In matched four-second
+woodland samples, V57 median/p95 was 7.00/10.10 ms and V58 was
+7.00/9.90 ms, each with 188 burning cells at the end of sampling.
+The playable preview reset and regenerated seed 10 without console
+errors. Review clips exercise grass, brush and trees. Structure
+source and lifecycle checks are automated. Human visual review is
+pending. Oxbow polish and Enhanced graphics remain deferred.
+
+#### V58 live motion fix
+
+The seed 9 review browser had system reduced motion enabled while the
+Animate vegetation checkbox was checked. Weather updates reached the
+app, but the renderer intentionally disabled grass displacement and
+held flames and smoke still. Weather now explains that state and
+offers an explicit per-session override for vegetation, flames and
+smoke. It does not alter the system preference and still honors the
+separate vegetation checkbox. V58 tall blades bend farther, with the
+same grounded roots and field placement. Calm flame stretch and tip
+motion are stronger without a change in tongue count.
+
+The live Weather controls drove the tall-grass and fire render uniforms
+through calm, east at 20 and 40 km/h, and west at 40 km/h. At the
+woodland ignition (15,55), the 25-cell neighborhood kept the same fire
+state across a half-second of calm animation. The grass ignition
+(14,104) also kept the same local state and tongue count over two
+samples while its animation advanced. Full-UI clips use actual browser
+frames with fixed camera placement. The tour froze both visual clocks.
+Reduced motion stopped displacement, reset emptied the flame batch,
+and regeneration retained the explicit session choice. No browser
+console errors were observed. Thirteen focused tests passed, including
+the identical matched V57/V58 evacuation replay.
+
+#### V58 layered fire, foliage and wind cues
+
+The previous uncommitted V58 source and entry files are retained locally
+under logs/v58/baseline. V57 remains at 1c52ded. The updated V58 renderer
+uses animated layered flame sheets with a small-to-full-to-fade envelope
+from simulation ignition age and the existing fuel duration assumptions.
+Trees and structures have taller tongues. Grass smoke stays gray while
+woodland smoke is taller, darker and fuller. The existing 144-wisp budget
+is unchanged. The Weather opacity slider controls alpha alone. It defaults
+to Normal and preserves the selected opacity across reset and regeneration.
+
+Seeded field and shrub positions remain identical. Upright blades and
+pale seed heads were retained, while wide flat plants and heavy blades
+were replaced by finer geometry. Low, spreading and upright folded-leaf
+shrubs retain burn anchors. The requested three crops were unavailable
+in the message, so models were matched by the textual descriptions and
+existing V58 views. Compared four local Quaternius Stylized Nature
+MegaKit CC0 meshes on seed 9: Grass_Common_Tall (326 triangles),
+Grass_Wispy_Tall (622), Bush_Common (900) and Bush_Common_Flowers (1368).
+The final substitutes use original shared meshes. No comparison assets
+were added to the runtime. Source: https://quaternius.com/packs/stylizednaturemegakit
+
+White ground streaks use the same eased wind vector and visual clock as
+fire. They fade out in calm or reduced motion unless the existing
+session override applies. Show wind cue raises their density briefly
+for four visual seconds. The shader uses a bounded batch of up to 160
+seeded open-ground anchors and keeps trails and protected areas clear.
+
+Matched normal-speed clips use seed 9 and fixed gameplay cameras:
+calm grass at (14,104) through burnout, woodland at (15,55) with Normal
+and 35% smoke, and the meadow without ignition at 40 km/h east then west.
+In four-second matched woodland timing windows at 40 km/h east, both had
+188 burning cells and a 7.00 ms median. Baseline p95 was 9.80 ms and
+revised p95 was 9.90 ms. The main app accepted a wind cue and 35% smoke,
+opened and closed the tour, reset, then regenerated seed 10 with settings
+retained and no observed console errors.
+
+#### V58 flame depth, tall plumes, and Quaternius foliage
+
+Saved the preceding local source and entry files under logs/v58/pre-depth.
+V57 remains replayable at 1c52ded. Reproduced seed 9's 40 km/h east-to-west
+switch in the playable Weather controls. The old grass gust normalized
+the interpolated direction, which could flip its spatial phase near zero.
+The revised field weights the travelling waves by component strength
+and keeps the clock running. Ground streaks shrink into the reversal,
+and lofted smoke turns more slowly than the plume base.
+
+Flame sprites now spread across each fuel source in width and, for
+trees, height. Soft overlapping edges and a steeper-view adjustment
+keep the front visible overhead. Existing burn age still drives
+growth and fade. Charcoal smoke rises well above canopies, widens
+as it rises, and uses one tall source per 1.1-unit neighborhood to
+limit overlapping fragments. The cap remains 144 wisps. Normal and
+35% smoke are shown in matched whole-map and close clips.
+
+Imported Quaternius Grass_Wispy_Tall (622 triangles), Grass_Common_Tall
+(326), Bush_Common (900) and Bush_Common_Flowers (1368), from the CC0
+Stylized Nature MegaKit Standard archive. The meshes are indexed with
+quantized positions. Textures are resized and Common Bush is green.
+Wispy Tall has pale tips and the existing seed heads remain an accent
+over short understory. Asset files total 248,622 bytes before transfer
+compression (124,418 packed mesh JSON and 124,204 textures).
+Source: https://quaternius.com/packs/stylizednaturemegakit
+
+Four-second matched samples used seed 9 and WebGL timer queries on a
+GeForce RTX 4060 Laptop GPU. Browser frame median/p95 and GPU median/p95
+are in milliseconds. The idle camera stayed fixed. The active fire
+used ignition (15,55), wind 40 km/h east, and 188 burning cells in
+each sample.
+
+| Configuration | Buffer | FPS | Frame | GPU |
+| --- | --- | --- | --- | --- |
+| Baseline idle | 1280 x 676 | 144 | 7.00 / 7.50 | 1.34 / 3.50 |
+| Revised idle | 1280 x 676 | 144 | 6.90 / 7.60 | 1.75 / 3.31 |
+| Baseline fire | 1280 x 676 | 144 | 6.90 / 9.80 | 1.59 / 4.37 |
+| Revised fire, smoke on | 1280 x 676 | 144 | 7.00 / 10.20 | 2.38 / 4.79 |
+| Revised fire, smoke off | 1280 x 676 | 144 | 7.00 / 10.20 | 2.26 / 4.72 |
+| Revised fire, 60 FPS / 75% | 960 x 507 | 60 | 16.90 / 24.20 | 1.43 / 3.73 |
+
+The software cap varies presentation intervals on the 144 Hz display.
+Integrated GPU and phone were untested. Verified the live cue disables
+with system reduced motion, the override enables it, and tour/reset
+controls still work. The focused matched simulation replay preserved
+fire state and final evacuation results.
+
+#### V58 connected fire front and woodland motion
+
+The preceding local V58 source is preserved in logs/v58/pre-front.
+V57 remains replayable at 1c52ded. This revision adds one grounded
+instanced layer for actively burning vegetation. Cardinal connections
+use current burning neighbors and stay within each logical cell.
+Isolated ignitions retain a small separate base. Water, routes, camps,
+mineral faces, collapsed decks and cooling cells do not get the base.
+Tongues retain their current count, motion and age while their lower
+brightness drops where the connected layer takes over.
+
+The previous charcoal pair used different puff sizes and size-dependent
+cycle lengths, so their spacing drifted. Their tall centers rose much
+farther than they drifted even when the live wind vector was nonzero.
+The revised pair shares a cycle and stays half a cycle apart. Column
+layers elongate and overlap, remain opaque farther into the rise, and
+travel farther downwind. The upper layer still follows a slower wind
+vector during reversal. Stable patch phases and the existing 144-wisp
+ceiling keep overlapping draw work bounded. Smoke opacity and
+Lightweight graphics retain their existing controls.
+
+High wind increases upper-crown sway modestly, with a larger boost on
+shorter trees. Upper woody branches flex slightly while the base and
+most of the trunk stay fixed. Grass and shrub motion is unchanged.
+
+Compared seed 9 calm (14,104) at gameplay zoom and overhead. The
+woodland (15,55) replay holds a fixed camera through calm, 40 km/h
+east, then west. Matched active-burn performance at 40 km/h east,
+1280 x 676, on the RTX 4060 Laptop GPU reached 188 burning cells in
+both runs. Browser median/p95 was 7.00/10.10 ms before and 7.00/9.80 ms
+after. GPU timer median/p95 was 5.01/6.37 ms before and 5.17/6.50 ms
+after. These are four-second samples from one browser configuration.
+
+#### V58 fuller flame body and automatic wind streaks
+
+The previous local V58 source and entry files are preserved in
+logs/v58/pre-full-fire. The named screenshots and flame art were
+unavailable in the message, so matched seed 9 replays reproduced the
+overhead openings and side-view silhouettes. No reference image was
+imported.
+
+The calm (14,104) burn at 8.4 seconds has 53 actively burning cells,
+62 unburned and six nonfuel within the 11 x 11 diagnostic window.
+The central square is nonfuel. The revised lower layer arches up
+and covers more of the actively burning footprint without filling that
+square or narrowing the visible nonfuel boundary. Broader tongues
+taper into the tips under wind. Grass stays low, brush clusters around
+plant poses, tree fire includes a higher canopy source, and modular
+origins use facade-relative wall and roof anchors. The seed 9 lodge
+lights naturally about two simulated seconds after ignition at (109,62).
+
+Removed Show wind cue. The same eased wind vector now drives automatic
+streak density, opacity and travel speed. Calm and reduced motion
+suppress the effect, with the existing session override available.
+The playable UI accepted 0, 5 and 40 km/h and reversed west. Matched
+fixed meadow views at calm, 20 and 40 km/h show automatic rendering.
+Smoke, smoke opacity, Lightweight graphics and tree sway are retained.
+
+Matched seed 9 active-fire timing at (15,55), 40 km/h east, reached
+188 burning cells in both four-second samples at 1280 x 676 on the
+RTX 4060 Laptop GPU. Browser median/p95 was 6.90/10.50 ms before and
+7.00/10.30 ms after. GPU median/p95 was 5.30/6.97 ms before and
+5.23/7.11 ms after. Both presented about 144 FPS.
+
+#### V58 forked-tip silhouette trial
+
+The annotated image informed the negative space between tips. The
+shader tries alternating single-sided and two-sided forks among
+simpler silhouettes, with each source's existing scale and phase.
+The accepted lower flame and all fuel anchors, smoke, wind cues and
+simulation rules are unchanged. Replayed seed 9, calm, ignition
+(15,55), 35% smoke, at a matched gameplay camera. Forks are visible
+on some isolated taller tongues but frequently blend into the dense
+front. The change was not clearly better at gameplay zoom, so the
+reviewed silhouette remains the default for presentation. The trial
+is available locally through the V58 URL with flameTips=forked.
+The reviewed source is also saved under logs/v58/reviewed-silhouette.
+
+### V60 environmental motion review
+
+V60 derives from V58 (eed23d6) and is selected with waterways-motion-v60.
+V59 remains on local branch codex/v59-soul-experiment at 46156b7.
+The usual bones marker remains in V60.
+
+In a live, fixed-camera Chrome replay with reduced motion enabled, V58
+advanced the pond and river time uniform but left their motion gate at
+zero. The cascade uniform stayed zero. Using V58's session override did
+not change either result because the water path received the unmodified
+system preference. The V60 control and override feed both water materials
+and the existing wind, flame and smoke effects. Water uses a paused
+presentation clock, so hiding the scene, pausing its interaction or
+turning motion off freezes the current frame. Turning motion back on
+resumes the phase. The simulation clock is independent.
+
+On the original water mesh, short bands of texture travel in the supplied
+channel direction. Pond crests use warped, overlapping wave trains with
+no channel current. The natural seed 10 cascade has coherent moving
+ribbons over its existing slope; foam forms within the receiving reach,
+widens, flows away and fades. The wet outline and bridge geometry are
+unchanged. The clips show the naturally generated cascade and an
+ordinary downstream reach on seed 10, and the pond on seed 9.
+Each clip holds the same camera while switching motion off and on.
+The water treatment used Brandywine Drop in RDR2 and Rockstar's GTA VI
+water footage as visual references. All shader textures are procedural.
+
+Smoke opacity and Lightweight graphics remain independent controls.
+V60 remains local and uncommitted for review.
+
+For the seed 10 river clip, a patch around the same bright streak moves
+seven screen pixels right and three down between 3.41 and 3.72 s on
+the 550 x 350 comparison frames. The paused pair remains stationary.
+
+Matched seed 10 riverbank burn at (37,134), on the RTX 4060 Laptop GPU
+with the camera on the cascade, measured 6.9 / 9.8 ms median / p95
+render intervals at 906 x 576 (default), and 14.1 / 23.9 ms at
+679 x 432 (Lightweight, 60 fps cap). These are presentation intervals,
+which include the effect of the cap, rather than GPU render latency.
+
+All 14 focused tests passed, including the matched V58/V60 run through a
+final evacuation outcome. The production build and diff check passed.
+Visual acceptance is pending.
+
+### V61 uplands and natural waterfalls review
+
+V60 was checkpointed at 524b5a2. V61 is selected with waterways-uplands-v61
+and uses V60 environmental motion. No V60 generation path was changed.
+
+Before tuning, the audit recorded seeds 0–11 and fresh seeds 6701, 6733,
+6761, 6793, 6823, 6863, 6907, and 6947. Dry elevation is split into equal
+vertical bands between its 5th and 95th percentile heights, with outliers
+included in the end bands. A broad upland has at least 35% of dry area
+in one cardinally connected upper component and at least 3 world units
+between the two percentiles. Neither V60 batch met that test. Its largest
+component was 14.5%, so existing isolated summits and narrow shelf
+features did not account for whole uplands.
+
+V61 adds an occasional connected upland over the existing hills and
+valleys. Seeded rim direction, curving edge, shelf height and shoulder
+width split the elevated area from a valley floor; a broader pass keeps
+the original trail rules feasible. Settlement ranking favors an upper
+Origin 1 and lower camps where legal sites exist. Existing candidate
+retries can choose ordinary ground when the upland cannot be connected.
+The audit found 7 broad uplands from 9 intended candidates. Seed 5 was
+43.9% upper, 11.5% middle and 44.6% lower. Seed 6733 was 63.9% upper,
+11.2% middle and 24.9% lower.
+
+| Batch | Profile | Broad upland maps | Waterfall maps | Failures | Median / worst |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Fixed (12) | V60 | 0 | 0 | 0 | 6.10 / 10.59 s |
+| Fixed (12) | V61 | 2 | 1 | 0 | 5.49 / 12.47 s |
+| Fresh (8) | V60 | 0 | 0 | 0 | 7.27 / 11.62 s |
+| Fresh (8) | V61 | 5 | 0 | 0 | 6.54 / 16.13 s |
+
+Each profile generated four river-bearing maps across both batches.
+V60 showed two cascade reaches and V61 showed three cascades plus one
+waterfall. The seed 1 waterfall drops 1.49 world units between roughly
+(95.3,141.5) and (96.2,139.5). The survey requires a short steep face,
+gentler sections at the approach and landing, a continuously wet center,
+and separation from bridge decks and banks. Faster ribbons use the
+existing face mesh and feed the slower receiving foam. The seed 10
+longer descent stays a cascade. The separate sharp-lip test uses a
+controlled channel profile.
+
+All 20 V61 maps passed the existing trail and bridge validator, initial
+reachability for every spawn under A* and Dijkstra in both path-first and
+flexible modes, downhill station checks, and sampled rendered-water ray
+checks against the logical mask. A playable seed 5 replay (ignition
+57,0; Local, A*, path-first, calm) showed agent 1 from Origin 1 reach the
+lower Safe 1 camp at 91.5 simulated seconds. Its sampled terrain
+elevation dropped from about 7.36 to 0.01 world units. The normal-speed
+clip follows a section of that actual run.
+
+All 11 focused tests, the production build, and the diff check passed.
+The seed 1 test also checks the waterfall render weights and traces the
+water mesh and logical mask across the face. Temporary camera and replay
+probes were removed after capture. V61 remains uncommitted for review.
+
+### V62 evacuation readability and camp visual review
+
+V61 was checkpointed locally on codex/v61-uplands at c41c2ef. V62
+is an opt-in presentation profile (waterways-evacuation-v62) based on
+the same generated map. Departure cards use a door-and-arrow icon with
+a rectangular outline; safe-zone cards use a shield with a checked
+destination icon and clipped corners. Screen-relative scale keeps the
+labels readable at overview and camp zoom. The setup texts sit directly
+beside their settings, and the top-bar action reads Replay tour.
+
+The pause marker observes contact with another agent near a still-open
+crossing. The warning triangle reflects the existing trapped state
+(No route found), which can change on an ordinary routing retry. Neither
+marker participates in movement or planning. Recoloring keeps all tent
+and log geometry in place. Seeded cloth themes, wood grain tones and
+three different arrangements of supplies fit within existing camp prop
+footprints. Fence lines, gates, shelters, walkable space and seating
+capacity are unchanged.
+
+### Agreed backlog
+
+- Shelter capacity with rerouting and an animated bunker door.
+- Normal and Be the Devil ignition modes.
+- Occasional visible flammable trail segments.
+- Cumulative heat exposure and health.
+- Perception-based thoughts, witnessed losses, expressions, and agent capability variation.
+- Birds and moonlit Night mode.
+- Enhanced graphics remains deferred.
+
+The seed 4 matched overview and close-up and the seed 6733 camp alternate
+were inspected in Chrome. Replay tour opened its first step from the
+top bar, and the three setup descriptions appeared beside the controls.
+The labeled one-crossing fixture showed an open-bridge queue while
+agents were still evacuating, then four warning markers in a separate
+replay after the same bridge collapsed. The matched playable seed 4
+regression reached identical V61 and V62 outcomes, positions and fire
+states. All 15 focused tests, the production build, and the diff check
+passed. Review is pending and V62 is uncommitted.
+
+### V62 Safe Zone 1 follow-up
+
+Seed 4, calm, Local / A* / Path-first, ignition (143,80).
+The recorded replay still had 12 agents evacuating between 57.45 and
+75.40 s, with a gap between arrivals. A position trace found no sustained
+approach stall. Several incoming agents overlapped already-counted camp
+occupants. For example, agents 0 and 12 were about 0.012 world units apart
+at 76.05 s and each eventually contributed exactly one arrival.
+
+V62 camp occupants now keep their parking and settling paths clear of
+the existing shortest arrival lanes from the trail entries. This leaves
+the evacuation graph and movement rules intact. The same replay recorded
+no overlap between incoming and evacuated agents at Safe Zone 1 after
+the adjustment, with the same individual arrival times and all 20
+counted by 89.05 simulated seconds. The controlled bridge fixture
+continues to distinguish a queue from a blocked route.
+
+A separate outline layer pulses on the departure and destination cards
+before ignition, vanishes while the run is active, and returns on reset.
+Reduced motion uses a steady outline. Text and icons stay at full
+opacity. Shelter capacity and bunker changes remain pending.
+
+The Chrome replay verified the pulse before Start, its absence during
+the approach, its return after Reset, and constant outline opacity
+under reduced motion. All 16 focused tests passed. Temporary recording
+probes were removed after capture.
+
+V62 marker follow-up: Leaving or skipping the tour shows full-sized
+endpoint cards for four seconds. They settle to the older
+distance-based sizing with a small legibility floor. A thicker
+outer halo pulses independently of the labels and icons.
+Chrome verified the size change, repeat tour behavior, and the
+steady reduced-motion halo. Five focused tests passed.
+
+### V63 shelter capacity and bunkers
+
+V62 marker polish is checkpointed at 69c17ea. The compact cards use
+Start / Safe Zone names and a thinner on/off halo. Default and
+Lightweight both draw labels on the same 906 x 576 overlay in the
+matched overview; only the world buffer drops to 679 x 432.
+
+V63 uses waterways-shelters-v63. At generation, the bipartite match
+checks actual reachable destinations per spawn in both Path-first and
+Flexible mode, then selects the closest-to-balanced feasible capacities.
+Admission is a single synchronous reservation on entry into a camp
+arrival zone. A full destination is removed from unadmitted agents'
+goals. If the usable graph has no reachable vacancy, agents retain the
+trapped state and the UI explains why. An open alternate can be used
+without changing the route cost or the fire safety rules.
+
+Occasional bunker sites reuse a camp tent footprint and admit one
+visual entrant at a time. The door remains open while any admitted
+occupant is still on the surface. The tevy Cold War Bunker Blast
+Door v1 LOD2 is CC0 1.0. The local asset keeps its hinge and replaces
+its compressed textures with flat colors. Source and license are
+recorded in public/shelters/README.txt.
+
+Focused tests cover competing for a final spot, overflow rerouting and
+a blocked alternate with both planners, assignment feasibility, seed
+3's full bunker entrance, and reset. V63 remains local and uncommitted.
+
+Chrome replay, seed 6 at (6,2), with Local awareness, A*,
+Path-first and default weather: Bunker 2 reached 10/10 at 68.10
+simulated seconds, agent 18 rerouted at 68.15, and closure began at
+96.95 after the last admitted agent cleared the entry. Reset restored
+0/10 and the fully open door. Temporary review probes were removed.
+
+V63 completion: The bunker replaces the camp dressing at its stop.
+Chrome found only the bunker entrance and its terrain support.
+The approach, capacity and occupancy marker remain in use.
+
+The seed 2 screenshot run could not be identified without its
+ignition and weather. In a controlled calm, Local, A*, Flexible
+replay at (91,64), 17 had evacuated at 85.90 s. Safe Zone 1 was full.
+The remaining three all had actual and locally known routes to
+Safe Zone 2 (48, 52, and 57 cells). All 20 arrived by 119.15 s.
+This replay showed a capacity diversion and no trapped agents.
+
+### V64 fire and survival review
+
+V63 is checkpointed at `1950eb2`. In V64, Normal retains one selected ignition.
+Be the Devil lets the player choose up to three legal starts before running the
+evacuation. Clicking a selected start in placement mode removes it. Starts
+ignite together and both modes lock once the run starts. Reset retains the mode
+and clears all ignition selections.
+
+An optional, seeded three-cell stretch of ordinary trail can carry dry grass
+fuel. Pale straw marks it. Trail geometry and traversal rules are unchanged.
+Camps, their connections and setbacks, buildings, entrances, spawns, and water
+are excluded. Seed 4 has the marked section at (46,49) through (48,49).
+
+Agents start at 100 health. The strongest nearby active flame within 2.4 world
+units drains up to 36 health units per simulated second with quadratic distance
+falloff. Damage stops outside the radius or when the fire stops burning.
+Health does not regenerate within a run. Earlier direct-contact and structure
+loss checks still take precedence. Inspect an agent's cell in Map & fuel to see
+health and what caused the damage or loss.
+
+Controlled automated cases: the escaping agent evacuated with 83.1 health, with
+no further damage while the fire was still active. A nearby stranded agent lost
+all health at 8.20 seconds without entering a burning cell. A distant trapped
+agent still had 100 health at 12 seconds. Direct contact caused a time-zero loss.
+In the local browser, Be the Devil accepted three clicked ignition sites, locked
+at Start fire, and reset to the same unlocked mode with no selected ignition.
+V64 remains local for visual review.
+
+V64 follow-up: The single-front bunker uses the reserved footprint, a solid rear
+wall and a front-only settling waypoint. V63 replay keeps its previous bunker
+selection. A 20% seed gate allows at most one bunker in V64. In the browser,
+seed 6 reached 10/10 at 68.10 s and closed at 99.10 s, after all ten entered.
+
+Flexible agents whose shelter route and existing buffer escape fail can step
+toward lower heat through legal neighboring ground, then retry the shelter
+route. The retry avoids recently abandoned hot cells until they cool. Focused
+fixtures covered one-sided heat with a grass escape, blocked escape, and an
+unexposed trapped agent. Path-first keeps its established behavior.
+
+On the original seed 4 preview URL, the old ignition selector was present as
+a small inline control after load. It now has a dedicated row above Place
+ignition. Chrome verified three placements, Start, and reset. The fixed-step
+test verifies all three start together. The focused suite, production build,
+and diff check passed. V64 is held locally for review.
+The seed gate selected 197 of seeds 0–1023 (19.2%). A separate focused
+recovery case verified that a Flexible agent retried and reached its shelter
+after the approach cooled.
+The completed-map sample for seeds 0–19 had one bunker (seed 6) and no generation failures.
+
+V64 ignition correction: Be the Devil stages any number of distinct eligible
+sites before Start. After Start, Place ignition remains available while the run
+is active. Live clicks queue eligible cells for the next fixed fire step while
+the existing clock and evacuation continue. Duplicate pending and ineligible
+sites are ignored. Reset clears staged and queued ignitions and keeps the mode.
+Chrome on the original seed 4 review URL verified five initial clicks and
+three further live clicks. All eight selected sites burned, the simulation
+clock kept advancing, and reset restored twenty waiting agents with no fires
+or selected sites. The temporary browser readout was removed.
+
+### V65 agent experience and moonlight
+
+V65 is a separate opt-in profile over V64. Seed and agent ID determine pace
+(88–112% of base walking speed) and the tolerance for taking a hotter first
+step. If a cooler legal alternative is found, the agent can follow it.
+The normal navigation graph, hazards, planners and ignition rules remain in use.
+Thoughts and poses respond to state changes and events. Witness reactions
+require nearby sight and screening by terrain or buildings. Inspect agent
+shows the chosen agent's current thought and remaining route.
+
+Seeded flocks cross the landscape from different headings, with quiet gaps.
+Bird animation respects the environmental motion setting. Moonlit Night mode
+changes scene lighting and exposure only. Enhanced graphics stays deferred.
+
+Chrome on seed 4 verified five staged ignitions, no fire before Start, three
+more ignitions during the run, continuing time and a reset to 20 waiting
+agents with no active fire. The same preview showed a live route, current
+thought, moving birds, and Night lighting. Toggling Night left synchronous
+simulation time, fire states and agent counts unchanged. Headless Chrome
+needed the existing motion override for moving birds. Temporary probes were
+removed. V65 remains local for review.
+
+Seed 4 stall follow-up. The screenshot did not include the selected start
+cell or weather history. A controlled Normal run using (85,126), Local,
+A*, Path-first, 31 km/h west and 20 C reproduced a real queue stall.
+Five agents stopped near (63,82) with valid actual and Local routes to the
+second shelter. The lead agent could not reach its tread center because
+another body occupied the approach. Refined-tread movement previously
+required that center before replanning. V65 now replans from the occupied
+cell if recentering is blocked, and the existing steering check still
+validates the following segment. The controlled run finishes at 138.10 s
+with 17 evacuated and three lost. Its previous run was still unfinished
+at 260 s with five stuck. No other seed was needed for this diagnosis.
+
+V65 polish and checkpoint review. Seed 4 in Chrome showed one flock with
+five fork-tailed birds and four broad-winged birds. The nine wing angles
+were distinct and changed between frames. A focused test also checked a
+second heading, quiet intervals, and reduced motion. The models are
+original lightweight meshes with shared geometry and materials.
+
+Live Normal replay, ignition (46,49), Local, A*, Path-first, wind west at
+31 km/h, 20 C: Agent 13 found a blocked route at 18.90 s, reacted to close
+fire at 23.20 s, and Agent 14 witnessed a nearby loss at 29.00 s. A separate
+controlled capacity test checked both a known reachable alternative and
+no alternative. The full-shelter reaction requires being near the
+destination and only mentions another shelter after finding a route to
+it. Thought alternatives are seeded and skip the last line used for the
+same trigger. The seed 4 contested-center regression still passes.
+
+## Public assignment submission
+
+The public V65 source snapshot derives from 91bfe94 without importing
+the intermediate local Git history. The simulator is the default Pages
+entry. The ten original V40/V42 exports retain their non-commercial
+educational attribution; the V39 bundled-example derivatives, Sandstone
+Butte, V46 pending-clearance exports, and local authoring files stay in
+the review checkout. The older Assignment 6 playtest paths are preserved.
+The full historical asset-dependent test suite remains in the review
+checkout. The Pages workflow runs the submission regression selection
+and validates its final upload tree.
+
+Chrome verified seed loading/regeneration, Normal ignition, reset,
+Inspect agent with A* and Flexible, closed-by-default Map & fuel,
+readable inspected cell state, five staged Be the Devil ignitions and
+three live additions on the frozen V65 preview. No UI repair was needed.

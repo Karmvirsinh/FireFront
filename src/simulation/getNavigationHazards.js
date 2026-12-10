@@ -5,8 +5,11 @@ export function getNavigationHazards({ width, cells }) {
   const unsafe = new Uint8Array(cells.length);
   const height = cells.length / width;
   cells.forEach((cell, index) => {
-    if (cell.state === 'burned-hot') unsafe[index] = 1;
+    if (cell.collapsed || cell.state === 'burned-hot') unsafe[index] = 1;
     if (cell.state !== 'burning') return;
+    // Structure danger is the closed footprint. Nearby vegetation still
+    // projects its normal safety buffer onto exterior paths.
+    if (cell.originId) { unsafe[index] = 1; return; }
     const x = index % width;
     const z = Math.floor(index / width);
     for (let dz = -1; dz <= 1; dz += 1) {

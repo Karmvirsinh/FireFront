@@ -1,7 +1,7 @@
-import { validateTerrain } from './terrain.js';
+import { heightRange, validateTerrain } from './terrain.js';
 // Plain-data boundary shared by world factories, simulation and rendering.
-const TERRAINS = ['obstacle', 'vegetation', 'clearing', 'route', 'start', 'safe', 'building', 'camp'];
-const FUELS = ['none', 'grass', 'brush', 'forest'];
+const TERRAINS = ['obstacle', 'vegetation', 'clearing', 'route', 'start', 'safe', 'building', 'camp', 'water', 'bridge'];
+const FUELS = ['none', 'grass', 'brush', 'forest', 'wood'];
 
 export const getOrigins=map=>map.origins??[{id:'origin-1',...map.start,spawnCells:map.spawnCells}];
 export const getSafeZones=map=>map.safeZones??[{id:'safe-1',...map.safeZone}];
@@ -78,7 +78,18 @@ export function normalizeMap(input) {
     require(validIndex(b.entrance)&&(!map.navigation||map.navigation.allowedCells[b.entrance]),'invalid building entrance');
   }
   for(const [kind,points] of [['origin',map.origins],['safe',map.safeZones]])for(const p of points??[])if(p.buildingId){
-    require((map.buildings??[]).some(b=>b.id===p.buildingId&&b.kind===kind&&b.entrance===p.z*map.width+p.x),'endpoint/building entrance mismatch');
+    const building=(map.buildings??[]).find(b=>b.id===p.buildingId&&b.kind===kind&&b.entrance===p.z*map.width+p.x);
+    require(building,'endpoint/building entrance mismatch');
+    if(p.egress || building.modular) {
+      const e=p.egress, m=building.modular;
+      require(kind==='origin' && m && e && e.threshold && m.threshold && e.entrance===building.entrance
+        && e.dx===building.dx && e.dz===building.dz && Math.abs(e.dx)+Math.abs(e.dz)===1
+        && e.threshold.x===p.x+.5+e.dx*.5 && e.threshold.z===p.z+.5+e.dz*.5
+        && m.threshold.x===e.threshold.x && m.threshold.z===e.threshold.z
+        && Number.isFinite(e.floorY) && e.floorY===building.baseY
+        && Array.isArray(m.capacity) && m.capacity.length===2 && p.occupants===p.spawnCells.length
+        && p.occupants>=m.capacity[0] && p.occupants<=m.capacity[1], 'invalid modular origin assignment');
+    }
   }
   for (const zone of Object.values(map.zones ?? {})) {
     require(zone && [zone.x0, zone.x1, zone.z0, zone.z1].every(Number.isInteger)
@@ -99,7 +110,8 @@ export function normalizeMap(input) {
 }
 
 export function getCameraBounds(map) {
-  const { focusBounds: b, labels } = getMapRendering(map);
+  const { focusBounds, decorationBounds, labels, fullExtentCamera } = getMapRendering(map);
+  const b = fullExtentCamera ? decorationBounds : focusBounds;
   // Include label footprints and endpoint/fuel/walkable extents, even at map edges.
   let x0 = (b.x0 - map.width / 2) * map.cellSize;
   let x1 = (b.x1 + 1 - map.width / 2) * map.cellSize;
@@ -112,8 +124,9 @@ export function getCameraBounds(map) {
     z0 = Math.min(z0, z - label.width / 8); z1 = Math.max(z1, z + label.width / 8);
   }
   const heights = map.elevation?.surface?.cornerHeights??map.elevation?.cornerHeights ?? [0];
-  const minY=Math.min(...heights), maxY=Math.max(...heights);
+  const { low: minY, high: maxY } = heightRange(heights);
   return { centerY:(minY+maxY)/2, relief:maxY-minY, worldWidth: map.width * map.cellSize, worldDepth: map.height * map.cellSize,
+    ...(fullExtentCamera ? { panLimit: Math.max(map.width, map.height) * map.cellSize / 2 - 2 } : {}),
     framing: { width: x1 - x0 + 3, depth: z1 - z0 + 2,
       centerX: (x0 + x1) / 2, centerZ: (z0 + z1) / 2 } };
 }

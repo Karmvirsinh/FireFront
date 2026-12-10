@@ -341,3 +341,514 @@ arrivals or preserved trails. Keep origin>=safe counts,20agents, planners/awaren
 and failure retention. V15arrival moves into accessible camp assembly cells;
 no capacity or destruction system. Historical fixtures are explicit. Human visual
 review is pending; no water/bridges, merge, push or deployment.
+
+
+## Seeded water and bridges approved — 2026-11-21
+
+Normal generated maps may contain terrain-shaped water with blended banks.
+Open water rejects ignition, does not transmit surface fire, and blocks
+walking. Trail crossings retain a visible bridge and slope-checked approaches.
+Agents follow the deck surface, and both planners use the same crossing cells.
+Protect safe camp setbacks and preserve initial camp reachability for all 20
+spawns. Keep the accepted v15 profile available for comparison.
+
+## Assignment 6 feature and peer-playtest checklist
+
+This extends the Assignment 4 procedural environment and fire/navigation
+scope and the accepted Assignment 5 beta release recorded in progress.
+The latest statuses below supersede earlier MVP deferrals.
+
+- **Accepted:** Wooden bridges with section fire, structural collapse and
+  reset. Preserve Path-first trail slope, camps, and both planners.
+- **Accepted:** Wind direction, wind speed and temperature affect fire exposure.
+  All three are adjustable before ignition and during a run. Reset preserves
+  the settings. Neutral defaults are calm wind and 20 °C. Use matched trials
+  to compare settings. Existing fuel and contact rules still apply.
+- **In review:** Flexible alongside default Path-first. Select before
+  ignition; the choice locks during a run and survives reset. Keep generated
+  trails at 20°. Flexible permits eligible off-trail ground and fully
+  consumed, cooled brush up to and including 40° on the displayed surface.
+  A* and Dijkstra use the same graph and authoritative movement checks.
+  Local agents learn about cooled brush in sensing range. Physical blockers,
+  open water and collapsed decks stay closed. Cooled forest remains blocked
+  under the settled rule. The standalone prototype retains its 50° trial.
+- **Manual checklist passed for v18:** Seeded rivers with blended banks and usable
+  crossings. V19 adds a narrow-channel fallback for review. Ponds and dry maps
+  remain available.
+- **Pending trial:** 104×104 versus about 147×147 logical cells at the same
+  cell size, roughly double the area. Render-mesh resolution is separate.
+  Compare generation time, reachability, responsiveness and evacuation
+  duration before changing the default.
+- **Pending:** correctly scaled human agents and visibly animated fire suited
+  to grass, shrubs, trees and decks. Preserve lifecycle and reset.
+- **Pending release and study:** freeze one build, verify onboarding, prepare
+  the side-by-side feedback form, and test with at least five classmates
+  outside the team. Verify the roster privately. Separate written self-reports
+  from observed behavior. Assignment 6 PDF needs schedule, release notes,
+  live/public source links, study results and 3–5 evidence-based Assignment 7
+  actions. Freeze and recruitment need scheduling before submission.
+- **Optional:** Humidity and multiple ignitions.
+
+### Modular origins review
+
+The opt-in v26 profile keeps two round safe camps and either two or three
+distinct origin buildings. The selected floor plans determine each
+occupancy range. A seeded assignment fills exactly 20 places within
+those ranges. Buildings remain blocked and nonburnable. In v26, hikers
+wait inside and cross the visible doorway in a queue before handing off
+to the selected planner on the public trail. The interior is a ground-floor
+aisle, including in two-floor buildings. Historical profiles retain their
+original spawns and artwork.
+
+### Origin fire review
+
+The opt-in v27 profile keeps the v26 terrain, round camps and origin
+occupancy. Each map uses both Kenney architectural families. A side or
+rear wall may catch from vegetation at a shared cardinal edge when the
+ground and foundation differ in height by at most 0.25 m. Open water,
+bare gaps and recessed fronts provide no contact. Origin ruins remain
+blocked and lethal until reset. Occupants can still depart a burning
+origin before collapse, while the exact threshold and exterior approach
+are outside the structure hazard. Exterior vegetation keeps its ordinary
+fire and navigation rules. Ruins add no new fire spread after collapse.
+
+### Vegetation lifecycle artwork review
+
+Increment 1 is rendering only. The v28 profile preserves the v27
+simulation and replays. Keep plant-specific debris in place through
+cooling, fade ember glow on simulation time, and feather burn coverage
+against the actual curved tread. Debris follows fuel ownership and has
+no collision or fuel effects. The user accepted v28 vegetation visuals.
+Remaining uniform ember spacing is deferred.
+
+### Origin collapse review
+
+The opt-in v29 profile keeps v28 terrain, camps, occupancy and doorways.
+Each origin has a seeded finish and separate simulation-time deadlines for
+interior lethality and structural collapse. Queued occupants can exit until
+7.5 seconds after ignition. Hikers who reach the sill are outside that
+cutoff. Re-entering a burning structure or a hot ruin remains lethal.
+The timber design determines when the structure collapses, between 18 and
+29 seconds after ignition. The original six-second outward ignition window
+preserves exposure to surrounding vegetation. Design-specific ruins stay
+lethal until reset without preventing the run from finishing.
+
+### Hiker response review
+
+The opt-in v30 profile uses the v29 map and building timers. Active hikers can
+show a brief seeded response to nearby burning fuel when it blocks their
+next step or advances a buffer onto their position. Local mode requires
+the fire source to be in sensing range. Each encounter gets a single draw.
+Reduced motion uses a held pose. The reaction has no effect on movement,
+yielding, outcomes or evacuation status.
+
+Both planners can use a seeded hiker preference where safe routes tie on
+cost. The same preference applies to equally short exits from the existing
+buffer escape. A selected escape continues while legal. The v29 profile
+retains its original route choices. The proposed soul effect remains pending.
+
+### Assignment 6 playtest interface
+
+The sidebar follows the current run phase. The ignition and start actions
+give way to running status and locked setup, and finished runs provide
+results and scene inspection. Weather, reset and counts remain accessible.
+Before a run, setup explanations are optional and A* remains the default.
+Map and fuel details are collapsed initially. Ignition feedback stays visible
+outside the disclosure.
+
+The optional tour starts with the player's objective and can be replayed
+from Help. The map provides Pan and Orbit modes for primary-button and
+one-finger drags, zoom buttons, scroll and pinch zoom, and keyboard controls
+when focused. Legacy mouse bindings and the camera-only R shortcut remain.
+Tap recognition is shared between ignition and survivor selection to reject
+drag and pinch releases. The simulator and v30 replay retain their rules.
+
+### Opt-in 144 × 144 review
+
+The expanded review profile uses 144 × 144 logical cells at 0.5 world units
+per cell. Keep all twenty hikers, two camps, two or three distinct origins,
+and the existing slope, hazard, fire and bridge rules. Routes to safety are
+required at generation time. The 104 × 104 v30 profile and earlier seed
+replays stay available. The expansion is local. Laptop play was reported smooth. Mobile is untested.
+
+### V32 terrain variation review
+
+Opt into `waterways-terrain-v32` on the same 144 × 144 map scale. The seeded
+landscape can be rolling woodland, an asymmetric basin, or a lowland with
+a wooded shelf and one or more tapered ridges. Waterway placement and
+terrain-checked trail construction still use the v31 systems. Exposed
+mineral slopes can take embedded Kenney outcrops where the displayed
+surface supports them. Preserve the existing population, camp and origin
+counts, 20° trail and 40° Flexible limits, and fire, weather and
+evacuation rules. V31 remains separately replayable.
+
+### V33 summit terrain review
+
+Opt into `waterways-summits-v33`. Ridge-and-shelf landscapes combine the
+v32 terrain with a locally prepared Gaea heightfield for the upper summit.
+The wooded shoulder and lowland remain available to checked route
+generation. Rolling woodland and asymmetric basins keep their v32
+terrain. Preserve 144 × 144, twenty evacuation agents, camp rules,
+the 20°/40° traversal limits and existing water and bridge behavior.
+Keep the authored comparison local and vegetation wind deferred.
+
+### V34 lakes and meaningful crossings
+
+Opt into `waterways-lakes-v34` for seeded ponds, medium lakes and large
+lakes at the 144 × 144 scale. Fit elongated valley lakes, asymmetric coves
+and broad basins with narrow arms to low terrain. Pair an eligible lake
+arm with a straight trail reservation when crossing it helps a real
+origin-to-camp route. Preserve rivers, receiving lakes, dry maps,
+nonburnable and impassable open water, wooden deck behavior, both slope
+limits, camp setbacks and all twenty initial evacuation routes.
+
+Later increments cover large-rock and cliff-face variety, then tributaries,
+stronger meanders, oxbows and terrain-supported waterfalls or cascades,
+then continuous vegetation wind.
+
+### V35 mountain shelves and cliff formations
+
+Opt into `waterways-mountains-v35` for a wider wooded middle shelf on
+the ridge family, with a validated contour trail, an interior summit
+and embedded outcrops. Keep gentle layouts, the v34 water profiles and
+the seed 13 crossing. Preserve the 20° trail and 40° Flexible limits,
+the camp setbacks and initial routes for all twenty agents.
+
+For the next waterway pass, tally ponds, medium lakes and large lakes
+across consecutive seeds and distinguish intentional lakes from river
+fallbacks. Show two similarly sized lakes with distinct valley and
+irregular cove shorelines. Keep bridged large lakes occasional and let
+some trails follow the shore. Tributaries, stronger meanders, oxbows
+and terrain-supported waterfalls or cascades follow, along with
+continuous vegetation wind.
+
+### V36 procedural terrain baseline
+
+Use `waterways-procedural-v36` as the accepted procedural terrain
+baseline. Preserve v31, v34 and v35 as explicit historical replays.
+Keep 144 × 144 logical cells at
+0.5 world units and the 355 × 355 smooth surface samples.
+
+Compose hills, ridges, terraces, tablelands, shallow basins and locally
+tapered cuts from the v31 operators. Include gentle woodland and branch
+some dry cuts. Reserve on-shelf trail segments only when the sampled
+surface connects them to the trail network at 20°. Occasional selected
+ridge seeds may use the prepared Sandstone Butte summit, with a fully
+procedural option when the height data is unavailable.
+
+Retain v34 waterways and clearances, wooden deck behavior, two safe
+camps, two or three origins, and legal initial routes for all 20 agents.
+Keep the 20° trail and 40° Flexible limits and the existing simulation.
+The roughly 50 distinct Gaea landforms are a separate offline
+deliverable with their own provenance and review.
+
+### V37 landform relationships review
+
+Use `waterways-landforms-v37` for the local review. Keep the accepted
+v36 baseline available under its own generator identity. Extend the same
+144 × 144 procedural ground with optional seeded ridge forks, foothill
+tapers and saddles, broken plateau rims with partial shelves, and cuts
+between hills or out of one side of a tableland. Let compatible features
+coexist. Retain gentle and ordinary maps. Keep the existing authored
+summit selection, waterway and bridge rules, fire and evacuation behavior,
+the 20° trail and 40° Flexible limits, and all 20 initial evacuation routes.
+
+### V38 plateau relief and woodland boulders
+
+Use `waterways-boulders-v38` for local review. Keep v36 and accepted
+v37 replayable. Compare independent plateaus using local rise as well
+as top elevation and keep related shelves with their parent. Use
+licensed, visibly different terrain-fitted boulder silhouettes with
+matching blockers. Retain the small-stone scatter, protected approaches,
+the 144 × 144 map, the two slope limits, all 20 initial routes, and the
+existing Gaea, waterway, fire and bridge behavior.
+
+The next terrain deliverable is roughly 50 distinct Gaea landforms
+built or sourced offline and reviewed in batches. Waterways follow.
+Compare proposed versus accepted river locations to investigate the
+user's observation that many rivers appear in columns 2–3 or 8–9 of an
+imagined ten-column map. Use real river layouts to study interior and
+diagonal courses, meanders, tributaries, oxbows, and terrain-supported
+waterfalls or cascades. Retain varied lake sizes and shorelines.
+Continuous vegetation wind remains on the roadmap.
+
+### V39 first playable Gaea batch
+
+Retain V38 as a replay and use waterways-gaea-v39 for the local
+review. Use independent offline height exports as occasional
+features on the existing procedural surface. Fit them by shape and
+site before routing and settlement placement, keeping the 20° trail
+and 40° Flexible limits and all 20 initial evacuation routes.
+Fetch only the selected height file for each map. Keep ordinary
+procedural seeds and track Sandstone Butte separately. See the
+[Gaea catalog](gaea-v39-catalog.md). Waterway rules, boulder tuning
+and vegetation wind remain outside this increment.
+
+### V40 original Gaea batch
+
+Use waterways-gaea-originals-v40 for local review. Keep the V39
+example-derived batch replayable for local review only. Author and
+retain five independent editable Gaea graphs, with export provenance,
+build records and asset sizes. Screen placements against the existing
+procedural relief before fetching height data. Reject unsuitable
+sites and retain purely procedural seeds. Preserve dimensions, slope
+limits and initial evacuation reachability. See the
+[Gaea V40 catalog](gaea-v40-catalog.md). Waterways and vegetation wind
+remain queued after terrain.
+
+### V41 elevation-aware evacuation review
+
+Use waterways-elevation-v41 for local review. Keep V40 available for
+replay. On suitable existing terrain, rank some camp and origin
+approaches by relative height or position across a ridge. Permit an
+optional mountain link if it gives a useful route over the displayed
+terrain. Keep the usual 20-degree trail checks. Only marked mountain
+sections permit up to 40 degrees in the direction of travel, including
+movement between cell centers and turns along the drawn tread.
+Flexible ground retains its existing 40-degree rules. Keep two safe
+camps, 20 agents, seed determinism and all initial routes. Keep the
+established terrain, waterways, bridge rules and fire behavior.
+In V41, an arrival releases evacuation-traffic occupancy immediately
+and remains visible at camp. Keep the approach clear by placing the
+arriving model inside the camp before its usual settling behavior.
+Keep physical queueing for approaching agents and preserve historical
+review behavior. Additional Gaea exports, waterways and vegetation
+wind remain queued.
+
+### V42 original Gaea landforms
+
+Use waterways-gaea-v42 for local review and retain ebc4656 and the
+V41 profile for replay. Build five distinct editable original Gaea
+graphs. Retain native build evidence and record source and runtime
+hashes, sizes and use terms. V42 uses the same seeded procedural
+ground and route validators as V41, then selectively places one
+catalog export where it fits. Include all 16 local forms, counting
+Sandstone Butte once, and track publication permissions separately.
+Retain procedural-only seeds and preserve
+procedural outcomes, the V41 camp arrival behavior, and navigation
+limits. Leave waterway and wind rules for separate increments.
+
+### V43 natural hillside tread
+
+Use waterways-natural-tread-v43 for local review. Retain corrected V42
+at fd2ca49 for replay. Use V42's ground, Gaea selection and trail
+connections. Refine the physical line of selected hillside bends
+inside their legal corridor. Leave direct clearing runs and protect
+junctions, bridge decks and approaches, doors and camp entry.
+Render and walk the same sampled curve through suitable bends across
+adjoining trail cells. Check the displayed surface at 20 degrees for
+ordinary trail and at 40 degrees for mountain links.
+Keep Flexible off-trail policy and fire hazard rules. Waterways,
+new Gaea assets and vegetation wind remain separate.
+
+### V44 natural trail layout and shore finish
+
+Use waterways-natural-layout-v44 for local review and keep V43 at
+42ae070 for replay. Select multi-cell trail alignments from the same
+terrain and protected map features. Accept a sweep only where its
+corridor is connected and has clearance and valid travel grade. Use
+the same tread for rendering and walking. Preserve straight paths
+where suitable, ordinary trail at 20 degrees, and designated
+mountain tread at 40 degrees. Keep fire, bridge and access rules.
+
+Feather the visual burn edge on the dry side of protected surfaces.
+The water geometry, ignition eligibility, movement barriers, and
+fire states remain authoritative. Keep the persistent bones marker,
+one-time loss counting and reset. Keep Gaea site selection separate.
+
+The revised V44 also requires an ordinary trail sweep to clear the
+full rendered tread width, and keeps the existing fixed camp, bridge
+and junction connections. The departing soul is deferred. A future
+effect should look gentle and upright, visibly leave the ground, and
+rise for 4–5 simulated seconds at normal gameplay zoom.
+
+### V45 Gaea terrain-fit review
+
+Use waterways-gaea-fit-v45 locally and preserve V44 at 72c1c3c.
+Compare viable sites across the existing 16 exports on a coarse
+descriptor of the procedural terrain. Score shape requirements on the
+same scale and settle close fits with stable seeded form and site
+identifiers. Preserve the option to stay procedural. Request the
+selected export only after site selection. A placement belongs to
+the terrain candidate that was surveyed.
+
+Reuse V44 trail, bridge, shoreline, fire and evacuation rules.
+Keep Gaea export sources and publication permissions as recorded in
+the existing catalogs.
+
+### V46 Gaea route forms review
+
+Use waterways-gaea-routes-v46 locally and keep V45 at 2f8116d.
+Add the five original Gaea exports to the shared site scoring rules.
+Keep a selected placement tied to its surveyed terrain and use the
+existing route, water, fire and navigation validators. Count forms as
+completed only when they appear in successfully generated maps.
+
+### V47 river placement review
+
+Use `waterways-river-placement-v47` locally. Preserve V46 at `4656ef6`.
+Explore terrain-compatible river corridors in the interior as well as near the
+edges. Inspect centerline positions and crossing failures on paired terrain
+before judging diversity. Keep the water validators, intentional lakes, dry
+maps, Gaea selection and historical profiles.
+
+### V48 river outlets review
+
+Use `waterways-river-outlets-v48` locally and preserve bounded V47 at
+`ddd0bb7`. Consider adjacent map edges where the terrain supports descent.
+Reuse a usable trail crossing and try a bounded replacement of a flooded
+bend or fork before discarding that candidate. Preserve the starting routes,
+slope limits, wooden bridge lifecycle, and trapped outcomes during fire.
+
+### V49 lake variety review
+
+Use `waterways-lake-variety-v49` locally and keep V48 at `a3a4b26`.
+Survey local basin relief to fit shoreline size and orientation. Reuse
+the existing shoreline, terrain grading, bridge and initial-route rules.
+Keep pond and inlet replays. A short replacement crossing for a flooded
+trail must pass the existing slope, setback and route checks.
+
+### V50 water bodies review
+
+Use `waterways-water-bodies-v50` locally and preserve V49 at `7889c83`.
+Fit crossings to the existing channel width. Two separate existing trail
+crossings may retain two bridges. An optional secondary pond must stay
+separate and clear of the trail, camp and primary water reservations.
+Keep route costs, Flexible traversal and bridge burning intact.
+
+### V51 tributary review
+
+Use `waterways-tributaries-v51` locally and preserve V50 at `399b702`.
+Keep the primary water system and consider at most one smaller downhill
+branch. Its mouth must meet the main channel at compatible water levels.
+Retain both the original bridge rules and every legal starting connection.
+
+### V52 natural water review
+
+Use `waterways-natural-water-v52` for local review and preserve V51 at
+`fa14395`. Fit river width and bends to the local terrain and give smaller
+tributaries a continuous join. Survey a secondary pond's own banks. Keep
+the bounded searches, water reservations, slope and fire rules.
+
+### V54 cascade and waterfall review
+
+V54 (`waterways-cascades-v54`) uses the verified V52 map at `3376a0b`.
+Survey the already accepted river and tributary surfaces for short
+downhill reaches. A single sharp lip qualifies as a waterfall only if
+there is a flatter approach and receiving reach. Keep at most two
+strong sites on a map and suppress the effect at bridge landings.
+Use the original clipped water surface and limit the moving streaks
+and foam to that surface. The terrain, water cells, bridges, trails,
+routing, and fire simulation follow V52.
+
+### V55 current and oxbow review
+
+Use `waterways-motion-v55` for local review. Preserve V54 at
+`72722e6` and the V53 experiment at `57e8b94`.
+Draw ordinary currents and lake ripples on the existing clipped water
+mesh. Blend channel direction through bends and into the receiving
+water at joins. Preserve the cascade effect and reduced-motion behavior.
+Animation never alters logical water or terrain.
+
+Consider an optional tight meander only on surveyed low floodplains.
+The proposed full bend must first pass active-river validation. Reuse
+the V53 cutoff and dry-strip checks, and keep the ordinary waterway
+when the shortened channel and abandoned pool cannot coexist with
+the existing infrastructure and starting networks.
+
+### V56 vegetation wind
+Use existing weather for rendering-only vegetation motion. Ground plants
+and trunks stay anchored. Respect reduced motion and keep the animation
+choice through reset and regeneration. Preserve the V55 replay and all
+simulation outcomes.
+
+### V57 vegetation fields
+Make dense grass and shrub variety opt-in through waterways-fields-v57.
+Keep fields seeded, instanced, and clear of trail and protected
+approaches. Reuse V56 wind and reduced-motion controls. Vegetation art
+inherits cell ownership and changes no fuel or traversal rules.
+
+Fill all eligible cells within a designated dense stand. Use shorter
+understory between varied taller blades and reserve pale heads for
+seeded subregions. Keep logical nonfuel seams and protected approaches.
+
+### V58 animated fire
+Use waterways-fire-v58 for local review. Drive flame deformation and
+bounded smoke from existing fire states and wind. Respect pause and
+reduced motion, keep route and agent silhouettes readable, and preserve
+the entire V57 simulation replay.
+
+Explain when the system reduced-motion setting pauses weather effects.
+A user can temporarily opt into full wind and fire motion for the
+current session while retaining separate control of vegetation motion.
+
+V58 uses age-driven layered flames, separate smoke opacity, finer
+vegetation silhouettes within the existing footprint, and optional
+brief ground streaks under wind. All are presentation-only.
+
+V58 presents soft flame layers from multiple camera angles, taller
+bounded charcoal smoke, and optimized CC0 vegetation. Lightweight
+graphics caps presentation at 60 FPS and scales the framebuffer to 75%.
+The simulation clock and rules stay independent.
+
+Join the visual bases of adjacent actively burning vegetation while
+keeping isolated ignitions distinct. Keep the base on burnable ground.
+Use overlapping woodland smoke layers under the existing budget and
+retain the slower response of older smoke during reversals.
+
+Use a fuller lower flame over active ground, retain the actual gaps,
+and anchor the upper flames to the burnable vegetation and structures.
+Wind streaks are automatic and scale with weather speed.
+
+### V60 environmental motion
+
+The V60 preview groups water, wind, flame and smoke motion under Full
+environmental motion. It honors reduced motion unless the user enables
+the session override. A motion-off fire remains visible and simulation
+updates continue. Water visuals follow the seeded surface and masked
+reaches without changing water, terrain, bridges, fire or outcomes.
+
+### V61 uplands and waterfalls
+
+Prefer an occasional broad connected highland with an irregular rim,
+usable shoulder and lower drainage. Preserve ordinary terrain modes,
+slope limits and connected camps. Distinguish sharp, connected drops
+from cascades on gentle grades. Reuse the environmental motion controls
+and keep the water geometry, masks and bridge checks in agreement.
+
+### V62 evacuation readability
+
+Keep departure and safe-zone markers distinguishable at overview and
+camp zoom by shape, icon and text. Distinguish an actual queue at an
+open crossing from the trapped state. Camp dressing may vary if it
+stays within existing prop clearance and leaves routing and simulation
+behavior unchanged.
+
+### V63 shelter capacity
+
+Each starting agent must be assignable to a reachable shelter vacancy
+under both navigation modes. Reserve vacancies atomically on admission.
+Replan to an available reachable shelter if the previous choice fills.
+Make exhaustion of reachable space visible. A full bunker only closes
+once all admitted agents have cleared the doorway. Reset clears
+admissions and reopens doors.
+
+### V64 ignition and survival
+
+Normal allows one ignition. Be the Devil allows any number of distinct eligible
+ignitions before Start and additional ignitions on the next fixed simulation
+step during a run. Both modes obey the same fuel eligibility rules. A seeded dry
+straw section may let fire spread along an ordinary trail, using grass fuel.
+Close active fire can drain health on unburned ground over simulated time.
+Moving away stops damage. Being Trapped alone causes no damage. The existing
+direct-flame and structure-contact rules still apply. Reset restores health.
+
+### V65 agent experience
+
+Keep the V64 ignition flow. Use seeded pace and risk preferences within
+existing movement rules. Show the selected agent's route and current thought
+through Inspect agent. Tie thoughts to events the agent knows or witnesses.
+Full-shelter thoughts may mention an alternative only once a route is found.
+Use occasional, loosely spaced flocks with at least eight birds, two distinct
+silhouettes and staggered wingbeats. Respect reduced motion. Night mode only
+changes presentation. Enhanced graphics stays deferred.

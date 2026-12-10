@@ -103,7 +103,7 @@ export function createLandformPlan(emphasis,seed,attempt=0,options={}){
  // Larger production domains compose additional independent operators, rather
  // than stretching one study or repeating a fixed three-shape template.
  if(options.fullMap){
-  const count=1+Math.floor(range(0,3));
+  const count=1+Math.floor(range(0,3))+(options.extraLandforms??0);
   for(let n=0;n<count;n++){
    const draw=random();
    if(draw<.48)addHill(range(.8,3.2),chance(.4));
@@ -143,6 +143,7 @@ export function createLandformPlan(emphasis,seed,attempt=0,options={}){
   let h=base(x,z);for(const p of flats){const w=1-smooth((Math.hypot(x-p.x,z-p.z)-p.radius*.55)/p.blend);h=h*(1-w)+p.height*w;}
   return h+noise(x*.6,z*.6)*.022;
  };
+ if(options.localCuts)return {version:'landform-morphology-v3',emphasis,seed,attempt,raised,basins,flats,cuts};
  let min=Infinity;for(let z=-half;z<=half;z+=.5)for(let x=-half;x<=half;x+=.5)min=Math.min(min,uncut(x,z));
  if(chance(emphasis==='woodland'?.55:.8)){
   const p={type:'cut',...site(),spine:[],leftWidth:range(1.5,3.5),rightWidth:range(2,5),leftBank:range(.5,1.5),rightBank:range(1.8,4.8)};

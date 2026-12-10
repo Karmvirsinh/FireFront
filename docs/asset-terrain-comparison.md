@@ -131,3 +131,32 @@ Review Mixed34andRugged913at a fixed camera: switch Smooth/Faceted at65/129/257;
 
 
 Final current presentation verification:28/28focused tests passed sequentially, build100modules and diff/UTF-8 checks pass. Browser proof includes matched Mixed34gallery/A at640×480with original Facetedreference; maximum221treeinstance/native/world-bound differences remain0. Both shading modes reviewed for Mixed34/Rugged913at65/129/257and Gaea129/257/513. Re-clicking Mixed34cell(12,49) has identical selection/slope/policy under both modes. Default comparison and generated simulator shadows are ON; matched diagnostic shadows remain OFF on both pages. Finalbias−0.0004/normalBias0.04and back-face depth culling address inspected grazing bands. Dev/preview seed7overview/close, ignition(34,73), readable fire/ash/agents, in-run reset/zoom preservation, R and seed34regeneration checked. No full run timing or new performance benchmark claimed; local settled readout144FPS. Current consoles clear; historical neutral-diagnostic warning remains historical. Physical pan/orbit/new visual acceptance are pending. No production asset/terrain/shading-control adoption; only the expressly authorized shadow restoration affects the simulator.
+
+## V38 woodland boulders
+
+The simulator bundles four mesh derivatives from **Low Poly Rock Sampler
+v1.0** by **MistyStormRain**. The [original sampler page](https://mistystormrain.itch.io/low-poly-rock-sampler)
+and the ZIP's README and LICENSE identify the models as
+[CC0](https://creativecommons.org/publicdomain/zero/1.0/). CC0 permits
+redistribution and adaptation without required attribution. Only the
+selected OBJ geometry was adapted. The archive, unused samples, palette
+textures, LODs and engine-specific collision meshes stay outside the app.
+
+| Runtime ID | Source OBJ | Adaptation |
+| --- | --- | --- |
+| `weathered-boulder` | `Rock_Boulder_M_02.obj` | Broad source silhouette, with a centered ground pivot |
+| `fractured-boulder` | `Rock_Shard_L_01.obj` | Rotated to rest on its broad side |
+| `layered-slab` | `Rock_Slab_M_01.obj` | Two offset layers fitted into exposed faces |
+| `fallen-rocks` | `Rock_Stone_S_01.obj` | Four differently oriented pieces at a shared site |
+
+The four indexed meshes total 660 triangles and 16,620 bytes of JSON
+(6,658 bytes gzip at level 9). The renderer instances the geometry
+locally with muted stone vertex colors. Placement uses the same vertices
+and, for multi-piece models, reserves the union of their projected
+component footprints. There are no new texture or mesh requests.
+
+Candidate review compared all eight sampler pieces and five rocks from
+the [Quaternius Ultimate Stylized Nature Pack](https://quaternius.com/packs/ultimatestylizednature.html)
+at the same plan span against the 0.49 m evacuation-agent height.
+Quaternius candidates and the sampler's upright basalt and balanced
+formation were excluded from the runtime selection.

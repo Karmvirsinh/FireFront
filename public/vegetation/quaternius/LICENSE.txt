@@ -1,0 +1,5 @@
+Quaternius - Stylized Nature MegaKit, Standard
+https://quaternius.com/packs/stylizednaturemegakit
+CC0 1.0 Universal - https://creativecommons.org/publicdomain/zero/1.0/
+Source meshes: Grass_Wispy_Tall, Grass_Common_Tall, Bush_Common, Bush_Common_Flowers.
+Positions normalized and quantized; textures resized, with Common Bush recolored green.

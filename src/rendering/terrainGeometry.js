@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { sampleTerrainHeight,renderTerrainMap } from '../world/terrain.js';
+import { sampleTerrainHeight,renderTerrainMap,heightRange } from '../world/terrain.js';
 
 export function createTerrainGeometry(map) {
   if(map.elevation?.surface){
@@ -24,7 +24,7 @@ export function createTerrainGeometry(map) {
 export function createTerrainTiles(map) {
   const geometry = createTerrainGeometry(map);
   if(map.elevation?.surface){
-    // Fine vertices do not align with104logical cells. Category/fire colors are
+    // Fine vertices do not align with logical cells. Category/fire colors are
     // authoritative nearest-filtered shader textures, not per-vertex painting.
     const logical=new Float32Array(map.cells.length*3),mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial());
     mesh.setColorAt=(i,c)=>{logical.set(c.toArray(),i*3);};mesh.getColorAt=(i,c)=>c.fromArray(logical,i*3);
@@ -54,7 +54,7 @@ export function createTerrainTiles(map) {
 export function createTerrainSkirt(map) {
   map=renderTerrainMap(map);
   const positions=[];
-  const bottom=Math.min(...map.elevation.cornerHeights)-.69;
+  const bottom=heightRange(map.elevation.cornerHeights).low-.69;
   const point=(x,z,y)=>[(x-map.width/2)*map.cellSize,y,(z-map.height/2)*map.cellSize];
   const edge=(x,z,nx,nz)=>{
     const a=point(x,z,sampleTerrainHeight(map,x,z)),b=point(nx,nz,sampleTerrainHeight(map,nx,nz));
