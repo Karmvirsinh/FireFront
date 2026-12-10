@@ -4798,3 +4798,17 @@ Chrome verified seed loading/regeneration, Normal ignition, reset,
 Inspect agent with A* and Flexible, closed-by-default Map & fuel,
 readable inspected cell state, five staged Be the Devil ignitions and
 three live additions on the frozen V65 preview. No UI repair was needed.
+
+### Local follow-up — trapped Global replanning
+
+A Global agent whose shelter search failed retries if a usable cell opens,
+including farther down its route, or if its occupied cell enters a hazard
+buffer. An unrelated closure or hazard change on impassable terrain no longer
+restarts searches. Local observation and retry behavior are unchanged.
+
+The controlled seed 56770 test starts with Normal ignition (12,43), Global,
+Dijkstra, Flexible, northeast wind 40 km/h and 20 C. At 41 s the remaining
+shelter approach is sealed using a diagnostic hazard mask. With 10 agents
+trapped, 30 harmless changes on impassable forest triggered 300 searches at
+59.36 ms median agent update before and zero searches at 1.76 ms after.
+This is a diagnostic fixture, not a reconstruction of the screenshot ignition.

@@ -229,6 +229,12 @@ export function createAgentSimulation(map, config = AGENT_CONFIG) {
       }
     }
     const previousUnsafe = lastUnsafe;
+    // A failed Global search cannot succeed after a closure alone. Only
+    // openings on the actual movement graph can create a new shelter route.
+    const globalOpening = awareness === 'global' && (cooledBrushChanged ||
+      (changed && previousUnsafe && unsafe.some((value, index) =>
+        ((previousUnsafe[index] && !value) || (lastDirect[index] && !direct[index]))
+        && (actualGraph ? actualGraph.allowsCell(index) : isNavigable(map,index)))));
     lastUnsafe = unsafe.slice();
     lastDirect = direct;
     const losses = [];
@@ -313,7 +319,9 @@ export function createAgentSimulation(map, config = AGENT_CONFIG) {
         if (oldApproachCooled || Math.abs(previousHeat-agent.heatRate) > 1e-6) agent.needsPlan = true;
       }
       if(awareness==='local') cautiousRetry(agent);
-      if (observedChanged && routeNeedsUpdate(agent, knownUnsafe, knownDirect)) {
+      const stillBlocked = awareness === 'global' && agent.state === 'trapped'
+        && !globalOpening && !(unsafe[agent.cell] && !previousUnsafe?.[agent.cell]);
+      if (observedChanged && !stillBlocked && routeNeedsUpdate(agent, knownUnsafe, knownDirect)) {
         if (agent.reaction?.time !== elapsed && !agent.escaping &&
           (knownUnsafe[agent.target] || agent.path.some(cell=>knownUnsafe[cell]))) noteAgentEvent(agent,'blocked',elapsed);
         agent.needsPlan = true;
