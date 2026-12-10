@@ -6,7 +6,7 @@ import {getSafeCells} from '../world/mapContract.js';
 import { allowsPathEdge, isNavigable } from '../world/navigationPolicy.js';
 import { observeHazards, rememberHazard, isObservedNow } from './observeHazards.js';
 import { AGENT_CONFIG } from './agentConfig.js';
-import { findPath, findBufferExit, neighbors } from './findPath.js';
+import { findPath, findBufferExit, neighbors, distancesToGoals, pathFromDistances } from './findPath.js';
 import { createFlexibleGraph } from './createFlexibleGraph.js';
 import { createBodyTraffic } from './bodyTraffic.js';
 import { createCampSettling } from './campSettling.js';
@@ -61,6 +61,7 @@ export function createAgentSimulation(map, config = AGENT_CONFIG) {
   let actualBrush, actualGraph;
   let lastUnsafe = null;
   let lastDirect = null;
+  let shelterReachability;
   const waypoint = cell => navigationMode === 'path-first' || map.pathNetwork?.refinedTreadCells ? treadPoint(map,cell)
     : {x:cell%map.width+.5,z:Math.floor(cell/map.width)+.5};
   function reset() {
@@ -96,6 +97,7 @@ export function createAgentSimulation(map, config = AGENT_CONFIG) {
     simulation.plans = simulation.retries = 0;
     elapsed=0;
     lastUnsafe = lastDirect = null;
+    shelterReachability = undefined;
   }
   reset();
   function counts() {
@@ -128,8 +130,24 @@ export function createAgentSimulation(map, config = AGENT_CONFIG) {
       }
       agent.coolingStep = false;
     }
-    let path = agent.escaping ? findBufferExit(map, agent.cell, unsafe, direct, agent.graph, preference)
-      : findPath(map, agent.cell, shelters?.availableCells() ?? goals, routeUnsafe, planner, agent.graph, preference);
+    const available = shelters?.availableCells() ?? goals;
+    let distances;
+    if (awareness === 'global' && !agent.escaping) {
+      // Share one reachability check per hazard snapshot and set of open shelters.
+      // The normal planner still handles individual heat exclusions and tie breaks.
+      const key = available.join(',');
+      if (shelterReachability?.key !== key) {
+        shelterReachability = {key, distances: distancesToGoals(map, available, unsafe, agent.graph)};
+      }
+      distances = shelterReachability.distances;
+    }
+    let path = null;
+    if (agent.escaping) path = findBufferExit(map, agent.cell, unsafe, direct, agent.graph, preference);
+    else if (!distances || distances[agent.cell] >= 0) {
+      path = distances && preference && routeUnsafe === unsafe
+        ? pathFromDistances(map, agent.cell, distances, agent.graph, preference)
+        : findPath(map, agent.cell, available, routeUnsafe, planner, agent.graph, preference);
+    }
     // Try a cooler legal first step before accepting the ordinary route.
     if (agent.character && !agent.escaping && path?.length > 1 && nearbyHeat) {
       const heatAt = cell => { const {x,z} = waypoint(cell); return nearbyHeat(x,z); };
@@ -244,6 +262,7 @@ export function createAgentSimulation(map, config = AGENT_CONFIG) {
       (changed && previousUnsafe && unsafe.some((value, index) =>
         ((previousUnsafe[index] && !value) || (lastDirect[index] && !direct[index]))
         && (actualGraph ? actualGraph.allowsCell(index) : isNavigable(map,index)))));
+    if (changed || cooledBrushChanged) shelterReachability = undefined;
     lastUnsafe = unsafe.slice();
     lastDirect = direct;
     const losses = [];

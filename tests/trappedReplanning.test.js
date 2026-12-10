@@ -21,3 +21,25 @@ test('Global retries trapped agents when a distant usable connection opens, not 
     assert.equal(agents.plans,plans+1);
   }
 });
+
+test('shared Global distances preserve both planner preferred routes across a reopened barrier', async () => {
+  const {distancesToGoals, pathFromDistances, findPath} = await import('../src/agents/findPath.js');
+  const width = 12, height = 9;
+  const map = {width, height, cells: Array.from({length:width*height}, () => ({walkable:true}))};
+  const goals = [23, 107];
+  const unsafe = new Uint8Array(map.cells.length);
+  for (let row = 0; row < height; row++) unsafe[row*width+6] = 1;
+  assert.equal(distancesToGoals(map, goals, unsafe)[48], -1);
+  unsafe[42] = 0;
+  unsafe[66] = 0;
+  const distances = distancesToGoals(map, goals, unsafe);
+  for (const start of [0, 24, 48, 72, 96]) {
+    for (const preference of [[0,1,2,3], [3,2,1,0], [1,0,3,2]]) {
+      const path = pathFromDistances(map, start, distances, undefined, preference);
+      assert.ok(path.length > 1);
+      for (const planner of ['astar','dijkstra']) {
+        assert.deepEqual(path, findPath(map, start, goals, unsafe, planner, undefined, preference));
+      }
+    }
+  }
+});
