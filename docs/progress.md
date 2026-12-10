@@ -4812,3 +4812,9 @@ shelter approach is sealed using a diagnostic hazard mask. With 10 agents
 trapped, 30 harmless changes on impassable forest triggered 300 searches at
 59.36 ms median agent update before and zero searches at 1.76 ms after.
 This is a diagnostic fixture, not a reconstruction of the screenshot ignition.
+
+### V65 trapped replanning and cooler-ground retreat
+
+- Controlled seed 56770 replay used Normal ignition at (12,43), Global / Dijkstra / Flexible, northeast at 40 km/h and 20 °C. At 41 simulated seconds a diagnostic mask cut the remaining shelter approach, leaving 10 evacuated and 10 trapped. Across 30 toggles on an already impassable forest cell, shelter searches fell from 300 to 0 and median agent-update time went from 59.36 ms to 1.76 ms (p95 71.98 ms to 3.73 ms). This measures simulation updates in a controlled fixture. Opening a legal connection eight cells away still restarted evacuation. Local hazard knowledge remains local.
+- After normal shelter routing and buffer escape fail, the V65 fallback can take up to six legal steps through equal or decreasing heat to a cooler cell. It follows the active navigation graph and avoids retracing the hotter approach while it remains hotter. Heat and loss still follow actual position and exposure.
+- Run node --test tests/trappedReplanning.test.js tests/heatRetreat.test.js to exercise reopening, equal-heat steps, off-trail restrictions, and shelter arrival. The combined focused run passed 22 tests. The production build passed with the bundle-size warning. The seed 4 contested queue still finishes naturally. The revised heat behavior changed its shelter counts.

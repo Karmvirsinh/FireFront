@@ -1,3 +1,4 @@
+import { findCoolerGround } from './findCoolerGround.js';
 import { canWitnessLoss, characterFor, noteAgentEvent } from './agentCharacter.js';
 import { applyHeatExposure, heatDamageRate } from './heatExposure.js';
 import { createShelterAdmissions } from './shelterCapacity.js';
@@ -143,7 +144,14 @@ export function createAgentSimulation(map, config = AGENT_CONFIG) {
     }
     const previousDestination = agent.destination;
     agent.destination=!agent.escaping&&path?path.at(-1):null;
-    if (!path && heatAt) {
+    if (!path && heatAt && map.agentCharacters) {
+      const canAssess = cell => awareness === 'global' || isObservedNow(agent,map,cell,detectionRadius);
+      path = findCoolerGround(map,agent.cell,unsafe,direct,agent.graph,heatAt,canAssess);
+      if (path) {
+        path.slice(0,-1).forEach(cell => agent.retreatedFrom.add(cell));
+        agent.coolingStep = true;
+      }
+    } else if (!path && heatAt) {
       let bestHeat = heatAt(agent.cell) - 1e-6;
       let cooler = null;
       for (const next of neighbors(map, agent.cell, agent.graph)) {
@@ -168,7 +176,8 @@ export function createAgentSimulation(map, config = AGENT_CONFIG) {
     } else if (!path && (agent.reaction?.event!=='blocked' || elapsed-agent.reaction.time>4)) {
       noteAgentEvent(agent,'trapped',elapsed);
     }
-    else if (agent.coolingStep) noteAgentEvent(agent,'cooling',elapsed);
+    else if (agent.coolingStep && !(agent.reaction?.event === 'blocked' && agent.reaction.time === elapsed))
+      noteAgentEvent(agent,'cooling',elapsed);
     else if (previousDestination !== null && agent.destination !== null && previousDestination !== agent.destination)
       noteAgentEvent(agent,'rerouted',elapsed);
     else if (agent.reaction && (elapsed-agent.reaction.time > 4 || ['waiting','trapped'].includes(agent.reaction.event)))
@@ -184,7 +193,7 @@ export function createAgentSimulation(map, config = AGENT_CONFIG) {
   function routeNeedsUpdate(agent, unsafe, direct) {
     if (agent.coolingStep && agent.state !== 'trapped') {
       const step = agent.target ?? agent.path[0];
-      return Boolean(direct[step] || (unsafe[step] && !agent.escaping));
+      return [step,...agent.path].some(cell => direct[cell] || (unsafe[cell] && !agent.escaping));
     }
     if (agent.state === 'trapped') return true;
     if (agent.escaping && (navigationMode === 'flexible' || individualResponses)) {
@@ -310,7 +319,7 @@ export function createAgentSimulation(map, config = AGENT_CONFIG) {
       // This does not reveal distant hazards to the shelter route planner.
       const nearbyHeat = heatEnabled && (agent.character || navigationMode === 'flexible')
         ? (x,z) => heatDamageRate(map,fireCells,x,z) : null;
-      const sensedHeat = navigationMode === 'flexible' ? nearbyHeat : null;
+      const sensedHeat = map.agentCharacters || navigationMode === 'flexible' ? nearbyHeat : null;
       if (sensedHeat && agent.state === 'trapped') {
         const oldApproachCooled = [...agent.retreatedFrom].some(cell => {
           const {x,z} = waypoint(cell);
@@ -485,7 +494,9 @@ export function createAgentSimulation(map, config = AGENT_CONFIG) {
         agent.cell = agent.target;
         agent.target = null;
         traffic?.clearTurn(agent);
-        if (agent.centering || agent.coolingStep || (agent.escaping && !unsafe[agent.cell])) {
+        const leftBuffer = agent.escaping && !unsafe[agent.cell];
+        if (leftBuffer && agent.coolingStep) agent.escaping = false;
+        if (agent.centering || (agent.coolingStep ? !agent.path.length : leftBuffer)) {
           agent.needsPlan = true;
           agent.centering = false;
         }
